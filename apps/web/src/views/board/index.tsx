@@ -39,7 +39,6 @@ import {
 } from "@kan/api-client/hooks";
 import { env } from "@kan/shared/env";
 
-import type { BoardView } from "./components/ViewToggle";
 import type { DragData } from "./dnd/types";
 import type { BoardCard, BoardList } from "./types";
 import type { UpdateCardInput } from "~/utils/cardMutations";
@@ -64,6 +63,9 @@ import { getApiErrorStatus } from "~/utils/apiError";
 import { useBoardCache } from "~/utils/boardCache";
 import { updateCardFromInput } from "~/utils/cardMutations";
 import { formatToArray, isPlaceholderPublicId } from "~/utils/helpers";
+import { BoardChartsView } from "~/views/ext-board/BoardChartsView";
+import { BoardSearch } from "~/views/ext-board/BoardSearch";
+import { useExtBoardView } from "~/views/ext-board/useExtBoardView";
 import { ListStatusModal } from "~/views/ext-reports/components/ListStatusModal";
 import { BoardLabelsModal } from "~/views/boards/components/BoardLabels";
 import { DeleteCardConfirmation } from "~/views/card/components/DeleteCardConfirmation";
@@ -197,22 +199,6 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
 
   const upgradeUrl = `/upgrade/select-plan?plan=team&workspacePublicId=${workspace.publicId}&returnUrl=${encodeURIComponent(router.asPath)}`;
 
-  const requestedView: BoardView =
-    router.query.view === "calendar" ? "calendar" : "board";
-
-  const view: BoardView = isTemplate ? "board" : requestedView;
-
-  const handleViewChange = (nextView: BoardView) => {
-    const nextQuery = { ...router.query };
-    if (nextView === "calendar") {
-      nextQuery.view = "calendar";
-    } else {
-      delete nextQuery.view;
-    }
-
-    void router.push({ pathname: router.pathname, query: nextQuery });
-  };
-
   const queryParams = {
     boardPublicId: boardId ?? "",
     members: formatToArray(router.query.members),
@@ -239,6 +225,14 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
       select: (res) => res.data,
     },
   });
+
+  const {
+    view,
+    availableViews,
+    setView: handleViewChange,
+    searchActive,
+    visibleLists,
+  } = useExtBoardView(boardData, !!isTemplate);
 
   useEffect(() => {
     if (router.isReady && boardId && !isQueryLoading) {
@@ -449,11 +443,11 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
 
   const baseCardsByList = useMemo(() => {
     const map: Record<string, BoardCard[]> = {};
-    boardData?.lists.forEach((list) => {
+    visibleLists.forEach((list) => {
       map[list.publicId] = list.cards;
     });
     return map;
-  }, [boardData]);
+  }, [visibleLists]);
 
   const cardsByList = dragCardsByList ?? baseCardsByList;
   const lists = useMemo(
@@ -887,18 +881,27 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
                 />
                 {boardData && (
                   <>
-                    <ViewToggle view={view} onChange={handleViewChange} />
-                    <Filters
-                      labels={boardData.labels}
-                      members={boardData.workspace.members.filter(
-                        (member) => member.user !== null,
-                      )}
-                      assignedMemberPublicIds={
-                        new Set(boardData.assignedMemberPublicIds)
-                      }
-                      lists={boardData.allLists}
-                      isLoading={!boardData}
+                    <ViewToggle
+                      view={view}
+                      onChange={handleViewChange}
+                      views={availableViews}
                     />
+                    {view !== "charts" && (
+                      <>
+                        <BoardSearch />
+                        <Filters
+                          labels={boardData.labels}
+                          members={boardData.workspace.members.filter(
+                            (member) => member.user !== null,
+                          )}
+                          assignedMemberPublicIds={
+                            new Set(boardData.assignedMemberPublicIds)
+                          }
+                          lists={boardData.allLists}
+                          isLoading={!boardData}
+                        />
+                      </>
+                    )}
                   </>
                 )}
               </>
@@ -958,10 +961,15 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
               : undefined
           }
         >
-          {view === "calendar" ? (
+          {view === "charts" && boardData ? (
+            <BoardChartsView
+              workspacePublicId={boardData.workspace.publicId}
+              boardPublicId={boardId ?? ""}
+            />
+          ) : view === "calendar" ? (
             boardData && (
               <CalendarView
-                lists={boardData.lists}
+                lists={visibleLists}
                 cardPrefix={boardData.workspace.cardPrefix}
                 weekStartsOn={workspace.weekStartDay}
                 isTemplate={!!isTemplate}
@@ -1052,7 +1060,7 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
                                 listPublicId={list.publicId}
                                 cards={cardsByList[list.publicId] ?? list.cards}
                                 cardPrefix={boardData.workspace.cardPrefix}
-                                canEditCard={!!canEditCard}
+                                canEditCard={!!canEditCard && !searchActive}
                                 freezeHeight={dragCardsByList !== null}
                                 getCardHref={getCardHref}
                               />
