@@ -47,12 +47,15 @@ interface QueryParams {
   cardView: "summary";
 }
 
+const NO_MEMBERS: string[] = [];
+
 interface NewCardFormProps {
   isTemplate: boolean;
   boardData?: BoardDetail;
   listPublicId: string;
   queryParams: QueryParams;
   initialDueDate?: Date | null;
+  initialMemberPublicIds?: string[];
 }
 
 export function NewCardForm({
@@ -61,6 +64,7 @@ export function NewCardForm({
   listPublicId,
   queryParams,
   initialDueDate = null,
+  initialMemberPublicIds = NO_MEMBERS,
 }: NewCardFormProps) {
   const { showPopup } = usePopup();
   const { workspace } = useWorkspace();
@@ -75,7 +79,7 @@ export function NewCardForm({
       description: "",
       listPublicId,
       labelPublicIds: [],
-      memberPublicIds: [],
+      memberPublicIds: initialMemberPublicIds,
       isCreateAnotherEnabled: false,
       position: "start",
       dueDate: initialDueDate,
@@ -221,7 +225,7 @@ export function NewCardForm({
           description: "",
           listPublicId: watch("listPublicId"),
           labelPublicIds: [],
-          memberPublicIds: [],
+          memberPublicIds: initialMemberPublicIds,
           isCreateAnotherEnabled,
           position,
           dueDate: null,
