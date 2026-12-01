@@ -62,7 +62,7 @@ Upstream files edited: `views/board/components/ViewToggle.tsx`, `views/board/ind
 ### View tabs
 
 - `BoardView` becomes `"grid" | "board" | "calendar" | "charts"`. `ViewToggle` renders four tabs in this order:
-  Grid, Lists (the existing label, kept so existing translations stay valid), Calendar, Charts. `?view=` keeps the
+  Grid, Board (renamed from Lists in phase 5, matching Planner), Calendar, Charts. `?view=` keeps the
   choice; no parameter or an unknown value means `board`.
 - The Grid tab is hidden until phase 2 ships.
 - The Charts tab is hidden on archived boards, because the reports endpoints exclude archived boards.
@@ -159,7 +159,7 @@ across workspaces.
 ### Page
 
 - Route `/my-day`, first item in the side navigation above Boards, shortcut G D (G B, G T, G R, G M and G S are taken).
-  The icon reuses the boards Lottie asset. Layout matches `/reports`.
+  The icon is a sun (`HiOutlineSun`, through an optional plain `icon` prop on `ReactiveButton`). Layout matches `/reports`.
 - **My Day**: the user's pins for today. Each row shows title, board, list, due date and an unpin button; a pinned
   card that has moved to a Done list stays, shown as done, until the day ends. Clicking a row opens the card.
 - **Suggestions** (collapsible, under My Day): computed on the client from the Assigned to me data, minus pinned
@@ -219,7 +219,7 @@ Module `apps/api/src/modules/ext-my-day/`, tag `Extended Reports` so it generate
 
 ## Phases 5 to 7: shared rules
 
-- **Tabs.** Order: Grid, Lists, Calendar, Timeline, People, Goals, Charts (`?view=timeline`, `people`, `goals`).
+- **Tabs.** Order: Grid, Board, Calendar, Timeline, People, Goals, Charts (`?view=timeline`, `people`, `goals`).
   Phase 5 edits `views/board/components/ViewToggle.tsx` once, adding all three to `BoardView`, the icons and the
   labels. Which tabs show is decided only in `views/ext-board/boardView.ts`, so phases 6 and 7 do not touch
   `ViewToggle`. Labels show from the `xl` breakpoint; below it the tabs are icons only, with the label in `aria-label`
@@ -252,7 +252,8 @@ Module `apps/api/src/modules/ext-my-day/`, tag `Extended Reports` so it generate
 
 ## Phase 5: People view
 
-Upstream files edited: `views/board/components/ViewToggle.tsx` (tabs, see above),
+Upstream files edited: `views/board/components/ViewToggle.tsx` (tabs, see above; the Lists tab becomes Board with the
+squares icon), `components/ReactiveButton.tsx` and `components/SideNavigation.tsx` (sun icon for My Day),
 `views/board/components/NewCardForm.tsx` (an `initialMemberPublicIds` prop, kept on "create another"),
 `views/board/index.tsx` (render branch and an `openNewCardForMember` callback).
 

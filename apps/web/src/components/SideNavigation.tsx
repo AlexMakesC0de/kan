@@ -1,3 +1,4 @@
+import type { IconType } from "react-icons";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { Button } from "@headlessui/react";
@@ -5,6 +6,7 @@ import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { useTheme } from "next-themes";
 import { useEffect, useMemo, useState } from "react";
+import { HiOutlineSun } from "react-icons/hi2";
 import {
   TbLayoutSidebarLeftCollapse,
   TbLayoutSidebarLeftExpand,
@@ -77,6 +79,7 @@ export default function SideNavigation({
     name: string;
     href: string;
     icon: object;
+    plainIcon?: IconType;
     keyboardShortcut: KeyboardShortcut;
   }[] = useMemo(
     () => [
@@ -84,6 +87,7 @@ export default function SideNavigation({
         name: t`My Day`,
         href: "/my-day",
         icon: isDarkMode ? boardsIconDark : boardsIconLight,
+        plainIcon: HiOutlineSun,
         keyboardShortcut: {
           type: "SEQUENCE",
           strokes: [{ key: "G" }, { key: "D" }],
@@ -209,6 +213,7 @@ export default function SideNavigation({
                   current={pathname.startsWith(item.href)}
                   name={item.name}
                   json={item.icon}
+                  icon={item.plainIcon}
                   isCollapsed={isCollapsed}
                   onCloseSideNav={onCloseSideNav}
                   keyboardShortcut={item.keyboardShortcut}

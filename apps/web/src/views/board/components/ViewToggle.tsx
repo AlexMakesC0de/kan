@@ -4,10 +4,10 @@ import {
   HiCalendarDays,
   HiOutlineBars3BottomLeft,
   HiOutlineChartPie,
+  HiOutlineSquares2X2,
   HiOutlineTableCells,
   HiOutlineTrophy,
   HiOutlineUserGroup,
-  HiOutlineViewColumns,
 } from "react-icons/hi2";
 import { twMerge } from "tailwind-merge";
 
@@ -22,7 +22,7 @@ interface ViewToggleProps {
 
 const TAB_ICONS: Record<BoardView, IconType> = {
   grid: HiOutlineTableCells,
-  board: HiOutlineViewColumns,
+  board: HiOutlineSquares2X2,
   calendar: HiCalendarDays,
   timeline: HiOutlineBars3BottomLeft,
   people: HiOutlineUserGroup,
@@ -33,7 +33,7 @@ const TAB_ICONS: Record<BoardView, IconType> = {
 const tabLabel = (view: BoardView) =>
   ({
     grid: t`Grid`,
-    board: t`Lists`,
+    board: t`Board`,
     calendar: t`Calendar`,
     timeline: t`Timeline`,
     people: t`People`,
