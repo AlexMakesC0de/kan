@@ -1,3 +1,6 @@
+import type { CollisionDetection } from "@dnd-kit/core";
+import { pointerWithin, rectIntersection } from "@dnd-kit/core";
+
 import type { ListStatus } from "@kan/shared/ext";
 import { resolveListStatus } from "@kan/shared/ext";
 
@@ -41,3 +44,9 @@ export function calendarDropDueDate(
   const target = days.find((day) => day.key === overId);
   return target ? { dueDate: target.date } : null;
 }
+
+// Wide panel cards overlap the wrong day, so the pointer decides when it can.
+export const pointerFirstCollision: CollisionDetection = (args) => {
+  const hits = pointerWithin(args);
+  return hits.length > 0 ? hits : rectIntersection(args);
+};
