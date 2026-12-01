@@ -2,7 +2,7 @@ import { t } from "@lingui/core/macro";
 import { HiCalendarDays, HiOutlineViewColumns } from "react-icons/hi2";
 import { twMerge } from "tailwind-merge";
 
-export type BoardView = "board" | "calendar";
+export type BoardView = "grid" | "board" | "calendar" | "charts";
 
 interface ViewToggleProps {
   view: BoardView;
