@@ -242,7 +242,7 @@ export function GridView({
     });
 
   return (
-    <div className="relative z-10 h-full overflow-auto px-5 pb-10 md:px-8">
+    <div className="relative z-0 h-full overflow-auto px-5 pb-10 md:px-8">
       <div className="overflow-x-auto rounded-lg border border-light-300 bg-light-50 dark:border-dark-300 dark:bg-dark-50">
         <table className="w-full min-w-[56rem] border-collapse">
           <thead className="bg-light-100 dark:bg-dark-100">
