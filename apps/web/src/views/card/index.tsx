@@ -34,6 +34,7 @@ import { getBoardReturnUrl } from "~/utils/board-return-url";
 import { useCardCache } from "~/utils/cardCache";
 import { invalidateCard } from "~/utils/cardInvalidation";
 import { updateCardFromInput } from "~/utils/cardMutations";
+import { StartDateField } from "~/views/ext-board/StartDateField";
 import { DeleteLabelConfirmation } from "../../components/DeleteLabelConfirmation";
 import ActivityList from "./components/ActivityList";
 import { ActivitySortOrderToggle } from "./components/ActivitySortOrderToggle";
@@ -151,6 +152,14 @@ export function CardRightPanel({ isTemplate }: { isTemplate?: boolean }) {
           disabled={!canEdit}
         />
       </div>
+      {!isTemplate && cardId && (
+        <StartDateField
+          cardPublicId={cardId}
+          boardPublicId={board?.publicId}
+          dueDate={card?.dueDate}
+          disabled={!canEdit}
+        />
+      )}
     </div>
   );
 }

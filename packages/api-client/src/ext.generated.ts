@@ -282,6 +282,33 @@ export interface MyDayUpdateDtoOutput {
   success: boolean;
 }
 
+export type BoardScheduleDtoOutputItemsItem = {
+  cardPublicId: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  startDate: string;
+};
+
+export interface BoardScheduleDtoOutput {
+  items: BoardScheduleDtoOutputItemsItem[];
+}
+
+export interface StartDateDtoOutput {
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+   */
+  startDate: string | null;
+}
+
+export interface UpdateStartDateDto {
+  /**
+   * The local start of the chosen day, or null to clear it.
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+   */
+  startDate: string | null;
+}
+
 export type GetReportSummaryParams = {
   /**
    * Limit the report to one board.
@@ -1771,4 +1798,506 @@ export const useRemoveFromMyDay = <TError = unknown, TContext = unknown>(
   TContext
 > => {
   return useMutation(getRemoveFromMyDayMutationOptions(options), queryClient);
+};
+
+export type getBoardScheduleResponse200 = {
+  data: BoardScheduleDtoOutput;
+  status: 200;
+};
+
+export type getBoardScheduleResponseSuccess = getBoardScheduleResponse200 & {
+  headers: Headers;
+};
+export type getBoardScheduleResponse = getBoardScheduleResponseSuccess;
+
+export const getGetBoardScheduleUrl = (boardPublicId: string) => {
+  return `/boards/${boardPublicId}/schedule`;
+};
+
+/**
+ * @summary Start dates of the board's active cards
+ */
+export const getBoardSchedule = async (
+  boardPublicId: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<getBoardScheduleResponse> => {
+  return customFetch<getBoardScheduleResponse>(
+    getGetBoardScheduleUrl(boardPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetBoardScheduleQueryKey = (boardPublicId: string) => {
+  return [`/boards/${boardPublicId}/schedule`] as const;
+};
+
+export const getGetBoardScheduleQueryOptions = <
+  TData = Awaited<ReturnType<typeof getBoardSchedule>>,
+  TError = unknown,
+>(
+  boardPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getBoardSchedule>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetBoardScheduleQueryKey(boardPublicId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getBoardSchedule>>
+  > = ({ signal }) =>
+    getBoardSchedule(boardPublicId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: boardPublicId !== null && boardPublicId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getBoardSchedule>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetBoardScheduleQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getBoardSchedule>>
+>;
+export type GetBoardScheduleQueryError = unknown;
+
+/** @summary Start dates of the board's active cards */
+export function useGetBoardSchedule<
+  TData = Awaited<ReturnType<typeof getBoardSchedule>>,
+  TError = unknown,
+>(
+  boardPublicId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getBoardSchedule>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBoardSchedule>>,
+          TError,
+          Awaited<ReturnType<typeof getBoardSchedule>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary Start dates of the board's active cards */
+export function useGetBoardSchedule<
+  TData = Awaited<ReturnType<typeof getBoardSchedule>>,
+  TError = unknown,
+>(
+  boardPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getBoardSchedule>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBoardSchedule>>,
+          TError,
+          Awaited<ReturnType<typeof getBoardSchedule>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary Start dates of the board's active cards */
+export function useGetBoardSchedule<
+  TData = Awaited<ReturnType<typeof getBoardSchedule>>,
+  TError = unknown,
+>(
+  boardPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getBoardSchedule>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary Start dates of the board's active cards */
+export function useGetBoardSchedule<
+  TData = Awaited<ReturnType<typeof getBoardSchedule>>,
+  TError = unknown,
+>(
+  boardPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getBoardSchedule>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetBoardScheduleQueryOptions(boardPublicId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type getCardStartDateResponse200 = {
+  data: StartDateDtoOutput;
+  status: 200;
+};
+
+export type getCardStartDateResponseSuccess = getCardStartDateResponse200 & {
+  headers: Headers;
+};
+export type getCardStartDateResponse = getCardStartDateResponseSuccess;
+
+export const getGetCardStartDateUrl = (cardPublicId: string) => {
+  return `/cards/${cardPublicId}/start-date`;
+};
+
+/**
+ * @summary A card's start date
+ */
+export const getCardStartDate = async (
+  cardPublicId: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<getCardStartDateResponse> => {
+  return customFetch<getCardStartDateResponse>(
+    getGetCardStartDateUrl(cardPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetCardStartDateQueryKey = (cardPublicId: string) => {
+  return [`/cards/${cardPublicId}/start-date`] as const;
+};
+
+export const getGetCardStartDateQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCardStartDate>>,
+  TError = unknown,
+>(
+  cardPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCardStartDate>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetCardStartDateQueryKey(cardPublicId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getCardStartDate>>
+  > = ({ signal }) =>
+    getCardStartDate(cardPublicId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: cardPublicId !== null && cardPublicId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCardStartDate>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetCardStartDateQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCardStartDate>>
+>;
+export type GetCardStartDateQueryError = unknown;
+
+/** @summary A card's start date */
+export function useGetCardStartDate<
+  TData = Awaited<ReturnType<typeof getCardStartDate>>,
+  TError = unknown,
+>(
+  cardPublicId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCardStartDate>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCardStartDate>>,
+          TError,
+          Awaited<ReturnType<typeof getCardStartDate>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary A card's start date */
+export function useGetCardStartDate<
+  TData = Awaited<ReturnType<typeof getCardStartDate>>,
+  TError = unknown,
+>(
+  cardPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCardStartDate>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCardStartDate>>,
+          TError,
+          Awaited<ReturnType<typeof getCardStartDate>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary A card's start date */
+export function useGetCardStartDate<
+  TData = Awaited<ReturnType<typeof getCardStartDate>>,
+  TError = unknown,
+>(
+  cardPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCardStartDate>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary A card's start date */
+export function useGetCardStartDate<
+  TData = Awaited<ReturnType<typeof getCardStartDate>>,
+  TError = unknown,
+>(
+  cardPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCardStartDate>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetCardStartDateQueryOptions(cardPublicId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type updateCardStartDateResponse200 = {
+  data: StartDateDtoOutput;
+  status: 200;
+};
+
+export type updateCardStartDateResponseSuccess =
+  updateCardStartDateResponse200 & {
+    headers: Headers;
+  };
+export type updateCardStartDateResponse = updateCardStartDateResponseSuccess;
+
+export const getUpdateCardStartDateUrl = (cardPublicId: string) => {
+  return `/cards/${cardPublicId}/start-date`;
+};
+
+/**
+ * @summary Set or clear a card's start date
+ */
+export const updateCardStartDate = async (
+  cardPublicId: string,
+  updateStartDateDto: UpdateStartDateDto,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<updateCardStartDateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<
+      string | readonly string[] | undefined
+    >(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return customFetch<updateCardStartDateResponse>(
+    getUpdateCardStartDateUrl(cardPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        ...getHeaders(options?.headers),
+      },
+      body: JSON.stringify(updateStartDateDto),
+    },
+  );
+};
+
+export const getUpdateCardStartDateMutationKey = () =>
+  ["updateCardStartDate"] as const;
+
+export const getUpdateCardStartDateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateCardStartDate>>,
+    TError,
+    UpdateCardStartDateMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateCardStartDate>>,
+  TError,
+  UpdateCardStartDateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUpdateCardStartDateMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateCardStartDate>>,
+    UpdateCardStartDateMutationVariables
+  > = (props) => {
+    const { cardPublicId, data } = props ?? {};
+
+    return updateCardStartDate(cardPublicId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateCardStartDateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateCardStartDate>>
+>;
+export type UpdateCardStartDateMutationBody = UpdateStartDateDto;
+export type UpdateCardStartDateMutationError = unknown;
+export type UpdateCardStartDateMutationVariables = {
+  cardPublicId: string;
+  data: UpdateStartDateDto;
+};
+
+/** @summary Set or clear a card's start date */
+export const useUpdateCardStartDate = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateCardStartDate>>,
+      TError,
+      UpdateCardStartDateMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateCardStartDate>>,
+  TError,
+  UpdateCardStartDateMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getUpdateCardStartDateMutationOptions(options),
+    queryClient,
+  );
 };

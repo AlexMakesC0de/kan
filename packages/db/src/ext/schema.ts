@@ -41,3 +41,12 @@ export const extMyDay = pgTable(
     index("ext_my_day_user_day_idx").on(table.userId, table.day),
   ],
 ).enableRLS();
+
+// One row per card with a start date; clearing the date deletes the row.
+export const extCardSchedule = pgTable("ext_card_schedule", {
+  cardId: bigint("cardId", { mode: "number" })
+    .primaryKey()
+    .references(() => cards.id, { onDelete: "cascade" }),
+  startDate: timestamp("startDate").notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().notNull(),
+}).enableRLS();
