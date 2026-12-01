@@ -13,7 +13,9 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { t } from "@lingui/core/macro";
 import {
+  addDays,
   addMonths,
+  addWeeks,
   eachDayOfInterval,
   endOfMonth,
   endOfWeek,
@@ -24,6 +26,7 @@ import {
   startOfMonth,
   startOfWeek,
   subMonths,
+  subWeeks,
 } from "date-fns";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -35,12 +38,20 @@ import {
 import { twMerge } from "tailwind-merge";
 
 import type { PendingDueDate } from "~/views/ext-board/unscheduled";
+import type { CalendarRange } from "~/views/ext-board/week";
 import Button from "~/components/Button";
 import LabelIcon from "~/components/LabelIcon";
 import { useLocalisation } from "~/hooks/useLocalisation";
 import { track } from "~/utils/analytics";
 import { isPlaceholderPublicId } from "~/utils/helpers";
-import { calendarDropDueDate } from "~/views/ext-board/unscheduled";
+import { CalendarRangeSwitch } from "~/views/ext-board/CalendarRangeSwitch";
+import {
+  calendarDropDueDate,
+  pointerFirstCollision,
+} from "~/views/ext-board/unscheduled";
+import { useCalendarRange } from "~/views/ext-board/useCalendarRange";
+import { weekDates, weekToShow } from "~/views/ext-board/week";
+import { WeekView } from "~/views/ext-board/WeekView";
 
 const MAX_CARDS_PER_DAY = 3;
 
@@ -173,6 +184,10 @@ const CalendarView = ({
   const [currentMonth, setCurrentMonth] = useState(() =>
     startOfMonth(new Date()),
   );
+  const { range, canSwitch, setRange } = useCalendarRange();
+  const [weekStart, setWeekStart] = useState(() =>
+    startOfWeek(new Date(), { weekStartsOn }),
+  );
   const [selectedDate, setSelectedDate] = useState(() => new Date());
 
   const cardHref = (cardPublicId: string) =>
@@ -224,6 +239,21 @@ const CalendarView = ({
     );
   }, [currentMonth, cardsByDay, weekStartsOn]);
 
+  const weekDays = useMemo(
+    () =>
+      weekDates(weekStart, weekStartsOn).map((date) => {
+        const key = format(date, "yyyy-MM-dd");
+        return {
+          date,
+          key,
+          isToday: isToday(date),
+          cards: cardsByDay.get(key) ?? [],
+        };
+      }),
+    [weekStart, weekStartsOn, cardsByDay],
+  );
+  const visibleDays = range === "week" ? weekDays : days;
+
   const dayHeaders = useMemo(() => {
     const weekStart = startOfWeek(new Date(), { weekStartsOn });
     return eachDayOfInterval({
@@ -244,6 +274,17 @@ const CalendarView = ({
     setCurrentMonth(month);
     const today = new Date();
     setSelectedDate(isSameMonth(month, today) ? today : startOfMonth(month));
+  };
+
+  const goToWeek = (start: Date) => {
+    setWeekStart(start);
+    setCurrentMonth(startOfMonth(start));
+  };
+
+  const changeRange = (next: CalendarRange) => {
+    if (next === "week")
+      setWeekStart(weekToShow(currentMonth, new Date(), weekStartsOn));
+    setRange(next);
   };
 
   useEffect(() => {
@@ -278,13 +319,13 @@ const CalendarView = ({
     setActiveId(null);
     if (!over) return;
 
-    const sourceDay = days.find((day) =>
+    const sourceDay = visibleDays.find((day) =>
       day.cards.some((card) => card.publicId === active.id),
     );
     const drop = calendarDropDueDate(
       sourceDay?.key ?? null,
       String(over.id),
-      days,
+      visibleDays,
     );
     if (!drop) return;
 
@@ -301,41 +342,67 @@ const CalendarView = ({
     <div className="z-0 flex min-h-0 flex-1 flex-col">
       <header className="flex items-center justify-between border-b border-light-300 px-6 pb-4 md:px-8 dark:border-dark-300">
         <h2 className="text-sm font-semibold text-light-1000 dark:text-dark-1000">
-          <time dateTime={format(currentMonth, "yyyy-MM")}>
-            {format(currentMonth, "MMMM yyyy", { locale: dateLocale })}
-          </time>
+          {range === "week" ? (
+            <time dateTime={format(weekStart, "yyyy-MM-dd")}>
+              {`${format(weekStart, "d MMM", { locale: dateLocale })} - ${format(addDays(weekStart, 6), "d MMM yyyy", { locale: dateLocale })}`}
+            </time>
+          ) : (
+            <time dateTime={format(currentMonth, "yyyy-MM")}>
+              {format(currentMonth, "MMMM yyyy", { locale: dateLocale })}
+            </time>
+          )}
         </h2>
-        <div className="flex items-center rounded-md border border-light-300 bg-light-50 dark:border-dark-300 dark:bg-dark-50">
-          <button
-            type="button"
-            aria-label={t`Previous month`}
-            onClick={() => goToMonth(subMonths(currentMonth, 1))}
-            className={twMerge(navButtonClasses, "rounded-l-md")}
-          >
-            <HiChevronLeft className="h-4 w-4" aria-hidden="true" />
-          </button>
-          <span className={dividerClasses} />
-          <button
-            type="button"
-            onClick={() => goToMonth(startOfMonth(new Date()))}
-            className="px-3 py-1.5 text-xs font-semibold text-light-1000 hover:bg-light-200 dark:text-dark-1000 dark:hover:bg-dark-200"
-          >
-            {t`Today`}
-          </button>
-          <span className={dividerClasses} />
-          <button
-            type="button"
-            aria-label={t`Next month`}
-            onClick={() => goToMonth(addMonths(currentMonth, 1))}
-            className={twMerge(navButtonClasses, "rounded-r-md")}
-          >
-            <HiChevronRight className="h-4 w-4" aria-hidden="true" />
-          </button>
+        <div className="flex items-center gap-2">
+          {canSwitch && (
+            <CalendarRangeSwitch range={range} onChange={changeRange} />
+          )}
+          <div className="flex items-center rounded-md border border-light-300 bg-light-50 dark:border-dark-300 dark:bg-dark-50">
+            <button
+              type="button"
+              aria-label={
+                range === "week" ? t`Previous week` : t`Previous month`
+              }
+              onClick={() =>
+                range === "week"
+                  ? goToWeek(subWeeks(weekStart, 1))
+                  : goToMonth(subMonths(currentMonth, 1))
+              }
+              className={twMerge(navButtonClasses, "rounded-l-md")}
+            >
+              <HiChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <span className={dividerClasses} />
+            <button
+              type="button"
+              onClick={() =>
+                range === "week"
+                  ? goToWeek(startOfWeek(new Date(), { weekStartsOn }))
+                  : goToMonth(startOfMonth(new Date()))
+              }
+              className="px-3 py-1.5 text-xs font-semibold text-light-1000 hover:bg-light-200 dark:text-dark-1000 dark:hover:bg-dark-200"
+            >
+              {t`Today`}
+            </button>
+            <span className={dividerClasses} />
+            <button
+              type="button"
+              aria-label={range === "week" ? t`Next week` : t`Next month`}
+              onClick={() =>
+                range === "week"
+                  ? goToWeek(addWeeks(weekStart, 1))
+                  : goToMonth(addMonths(currentMonth, 1))
+              }
+              className={twMerge(navButtonClasses, "rounded-r-md")}
+            >
+              <HiChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </header>
 
       <DndContext
         sensors={sensors}
+        collisionDetection={pointerFirstCollision}
         onDragStart={({ active }) => setActiveId(String(active.id))}
         onDragEnd={handleDragEnd}
         onDragCancel={() => setActiveId(null)}
@@ -350,7 +417,12 @@ const CalendarView = ({
               )}
             >
               <div className="flex min-h-0 flex-1 flex-col">
-                <div className="grid grid-cols-7 gap-px border-b border-light-300 bg-light-300 text-center text-xs font-semibold text-light-900 dark:border-dark-300 dark:bg-dark-300 dark:text-dark-900">
+                <div
+                  className={twMerge(
+                    "grid grid-cols-7 gap-px border-b border-light-300 bg-light-300 text-center text-xs font-semibold text-light-900 dark:border-dark-300 dark:bg-dark-300 dark:text-dark-900",
+                    range === "week" && "hidden",
+                  )}
+                >
                   {dayHeaders.map((day) => (
                     <div
                       key={day.short}
@@ -362,7 +434,22 @@ const CalendarView = ({
                   ))}
                 </div>
 
-                <div className="hidden min-h-0 flex-1 overflow-y-auto bg-light-300 lg:block dark:bg-dark-300">
+                {range === "week" && (
+                  <WeekView
+                    days={weekDays}
+                    cardHref={cardHref}
+                    ticketNumber={ticketNumber}
+                    canEditCard={canEditCard}
+                    canCreateCard={canCreateCard}
+                    onDateClick={onDateClick}
+                  />
+                )}
+                <div
+                  className={twMerge(
+                    "hidden min-h-0 flex-1 overflow-y-auto bg-light-300 lg:block dark:bg-dark-300",
+                    range === "week" && "lg:hidden",
+                  )}
+                >
                   <div className="grid min-h-full auto-rows-[minmax(7.5rem,1fr)] grid-cols-7 gap-px">
                     {days.map((day) => {
                       const overflowCount =
