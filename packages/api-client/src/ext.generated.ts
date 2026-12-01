@@ -309,6 +309,234 @@ export interface UpdateStartDateDto {
   startDate: string | null;
 }
 
+export type GoalListDtoOutputGoalsItemStatus =
+  (typeof GoalListDtoOutputGoalsItemStatus)[keyof typeof GoalListDtoOutputGoalsItemStatus];
+
+export const GoalListDtoOutputGoalsItemStatus = {
+  not_started: "not_started",
+  on_track: "on_track",
+  at_risk: "at_risk",
+  behind: "behind",
+  done: "done",
+  cancelled: "cancelled",
+} as const;
+
+export type GoalListDtoOutputGoalsItemProgress = {
+  done: number;
+  total: number;
+};
+
+export type GoalListDtoOutputGoalsItemCardsItemList = {
+  publicId: string;
+  name: string;
+};
+
+export type GoalListDtoOutputGoalsItemCardsItemStatus =
+  (typeof GoalListDtoOutputGoalsItemCardsItemStatus)[keyof typeof GoalListDtoOutputGoalsItemCardsItemStatus];
+
+export const GoalListDtoOutputGoalsItemCardsItemStatus = {
+  todo: "todo",
+  in_progress: "in_progress",
+  done: "done",
+} as const;
+
+export type GoalListDtoOutputGoalsItemCardsItemPriority =
+  (typeof GoalListDtoOutputGoalsItemCardsItemPriority)[keyof typeof GoalListDtoOutputGoalsItemCardsItemPriority];
+
+export const GoalListDtoOutputGoalsItemCardsItemPriority = {
+  highest: "highest",
+  high: "high",
+  medium: "medium",
+  low: "low",
+  lowest: "lowest",
+  none: "none",
+} as const;
+
+export type GoalListDtoOutputGoalsItemCardsItemAssigneesItem = {
+  publicId: string;
+  /** @nullable */
+  name: string | null;
+  /** @nullable */
+  image: string | null;
+};
+
+export type GoalListDtoOutputGoalsItemCardsItem = {
+  publicId: string;
+  /** @nullable */
+  cardNumber: number | null;
+  title: string;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+   */
+  dueDate: string | null;
+  list: GoalListDtoOutputGoalsItemCardsItemList;
+  status: GoalListDtoOutputGoalsItemCardsItemStatus;
+  priority: GoalListDtoOutputGoalsItemCardsItemPriority;
+  assignees: GoalListDtoOutputGoalsItemCardsItemAssigneesItem[];
+};
+
+export type GoalListDtoOutputGoalsItem = {
+  publicId: string;
+  name: string;
+  /** @nullable */
+  description: string | null;
+  status: GoalListDtoOutputGoalsItemStatus;
+  /** @nullable */
+  endDate: string | null;
+  progress: GoalListDtoOutputGoalsItemProgress;
+  cards: GoalListDtoOutputGoalsItemCardsItem[];
+};
+
+export interface GoalListDtoOutput {
+  goals: GoalListDtoOutputGoalsItem[];
+}
+
+export type CreateGoalDtoStatus =
+  (typeof CreateGoalDtoStatus)[keyof typeof CreateGoalDtoStatus];
+
+export const CreateGoalDtoStatus = {
+  not_started: "not_started",
+  on_track: "on_track",
+  at_risk: "at_risk",
+  behind: "behind",
+  done: "done",
+  cancelled: "cancelled",
+} as const;
+
+export interface CreateGoalDto {
+  /**
+   * @minLength 1
+   * @maxLength 200
+   */
+  name: string;
+  /**
+   * @maxLength 2000
+   * @nullable
+   */
+  description?: string | null;
+  status?: CreateGoalDtoStatus;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  endDate?: string | null;
+}
+
+export type GoalDtoOutputStatus =
+  (typeof GoalDtoOutputStatus)[keyof typeof GoalDtoOutputStatus];
+
+export const GoalDtoOutputStatus = {
+  not_started: "not_started",
+  on_track: "on_track",
+  at_risk: "at_risk",
+  behind: "behind",
+  done: "done",
+  cancelled: "cancelled",
+} as const;
+
+export type GoalDtoOutputProgress = {
+  done: number;
+  total: number;
+};
+
+export type GoalDtoOutputCardsItemList = {
+  publicId: string;
+  name: string;
+};
+
+export type GoalDtoOutputCardsItemStatus =
+  (typeof GoalDtoOutputCardsItemStatus)[keyof typeof GoalDtoOutputCardsItemStatus];
+
+export const GoalDtoOutputCardsItemStatus = {
+  todo: "todo",
+  in_progress: "in_progress",
+  done: "done",
+} as const;
+
+export type GoalDtoOutputCardsItemPriority =
+  (typeof GoalDtoOutputCardsItemPriority)[keyof typeof GoalDtoOutputCardsItemPriority];
+
+export const GoalDtoOutputCardsItemPriority = {
+  highest: "highest",
+  high: "high",
+  medium: "medium",
+  low: "low",
+  lowest: "lowest",
+  none: "none",
+} as const;
+
+export type GoalDtoOutputCardsItemAssigneesItem = {
+  publicId: string;
+  /** @nullable */
+  name: string | null;
+  /** @nullable */
+  image: string | null;
+};
+
+export type GoalDtoOutputCardsItem = {
+  publicId: string;
+  /** @nullable */
+  cardNumber: number | null;
+  title: string;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+   */
+  dueDate: string | null;
+  list: GoalDtoOutputCardsItemList;
+  status: GoalDtoOutputCardsItemStatus;
+  priority: GoalDtoOutputCardsItemPriority;
+  assignees: GoalDtoOutputCardsItemAssigneesItem[];
+};
+
+export interface GoalDtoOutput {
+  publicId: string;
+  name: string;
+  /** @nullable */
+  description: string | null;
+  status: GoalDtoOutputStatus;
+  /** @nullable */
+  endDate: string | null;
+  progress: GoalDtoOutputProgress;
+  cards: GoalDtoOutputCardsItem[];
+}
+
+export type UpdateGoalDtoStatus =
+  (typeof UpdateGoalDtoStatus)[keyof typeof UpdateGoalDtoStatus];
+
+export const UpdateGoalDtoStatus = {
+  not_started: "not_started",
+  on_track: "on_track",
+  at_risk: "at_risk",
+  behind: "behind",
+  done: "done",
+  cancelled: "cancelled",
+} as const;
+
+export interface UpdateGoalDto {
+  /**
+   * @minLength 1
+   * @maxLength 200
+   */
+  name?: string;
+  /**
+   * @maxLength 2000
+   * @nullable
+   */
+  description?: string | null;
+  status?: UpdateGoalDtoStatus;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  endDate?: string | null;
+}
+
+export interface GoalSuccessDtoOutput {
+  success: boolean;
+}
+
 export type GetReportSummaryParams = {
   /**
    * Limit the report to one board.
@@ -2300,4 +2528,727 @@ export const useUpdateCardStartDate = <TError = unknown, TContext = unknown>(
     getUpdateCardStartDateMutationOptions(options),
     queryClient,
   );
+};
+
+export type getBoardGoalsResponse200 = {
+  data: GoalListDtoOutput;
+  status: 200;
+};
+
+export type getBoardGoalsResponseSuccess = getBoardGoalsResponse200 & {
+  headers: Headers;
+};
+export type getBoardGoalsResponse = getBoardGoalsResponseSuccess;
+
+export const getGetBoardGoalsUrl = (boardPublicId: string) => {
+  return `/boards/${boardPublicId}/goals`;
+};
+
+/**
+ * @summary The board's goals with their linked cards and progress
+ */
+export const getBoardGoals = async (
+  boardPublicId: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<getBoardGoalsResponse> => {
+  return customFetch<getBoardGoalsResponse>(
+    getGetBoardGoalsUrl(boardPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetBoardGoalsQueryKey = (boardPublicId: string) => {
+  return [`/boards/${boardPublicId}/goals`] as const;
+};
+
+export const getGetBoardGoalsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getBoardGoals>>,
+  TError = unknown,
+>(
+  boardPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getBoardGoals>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetBoardGoalsQueryKey(boardPublicId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getBoardGoals>>> = ({
+    signal,
+  }) => getBoardGoals(boardPublicId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: boardPublicId !== null && boardPublicId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getBoardGoals>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetBoardGoalsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getBoardGoals>>
+>;
+export type GetBoardGoalsQueryError = unknown;
+
+/** @summary The board's goals with their linked cards and progress */
+export function useGetBoardGoals<
+  TData = Awaited<ReturnType<typeof getBoardGoals>>,
+  TError = unknown,
+>(
+  boardPublicId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getBoardGoals>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBoardGoals>>,
+          TError,
+          Awaited<ReturnType<typeof getBoardGoals>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary The board's goals with their linked cards and progress */
+export function useGetBoardGoals<
+  TData = Awaited<ReturnType<typeof getBoardGoals>>,
+  TError = unknown,
+>(
+  boardPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getBoardGoals>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBoardGoals>>,
+          TError,
+          Awaited<ReturnType<typeof getBoardGoals>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary The board's goals with their linked cards and progress */
+export function useGetBoardGoals<
+  TData = Awaited<ReturnType<typeof getBoardGoals>>,
+  TError = unknown,
+>(
+  boardPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getBoardGoals>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary The board's goals with their linked cards and progress */
+export function useGetBoardGoals<
+  TData = Awaited<ReturnType<typeof getBoardGoals>>,
+  TError = unknown,
+>(
+  boardPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getBoardGoals>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetBoardGoalsQueryOptions(boardPublicId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type createGoalResponse201 = {
+  data: GoalDtoOutput;
+  status: 201;
+};
+
+export type createGoalResponseSuccess = createGoalResponse201 & {
+  headers: Headers;
+};
+export type createGoalResponse = createGoalResponseSuccess;
+
+export const getCreateGoalUrl = (boardPublicId: string) => {
+  return `/boards/${boardPublicId}/goals`;
+};
+
+/**
+ * @summary Add a goal
+ */
+export const createGoal = async (
+  boardPublicId: string,
+  createGoalDto: CreateGoalDto,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<createGoalResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<
+      string | readonly string[] | undefined
+    >(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return customFetch<createGoalResponse>(getCreateGoalUrl(boardPublicId), {
+    credentials: "include",
+    ...options,
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...getHeaders(options?.headers),
+    },
+    body: JSON.stringify(createGoalDto),
+  });
+};
+
+export const getCreateGoalMutationKey = () => ["createGoal"] as const;
+
+export const getCreateGoalMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createGoal>>,
+    TError,
+    CreateGoalMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createGoal>>,
+  TError,
+  CreateGoalMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateGoalMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createGoal>>,
+    CreateGoalMutationVariables
+  > = (props) => {
+    const { boardPublicId, data } = props ?? {};
+
+    return createGoal(boardPublicId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateGoalMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createGoal>>
+>;
+export type CreateGoalMutationBody = CreateGoalDto;
+export type CreateGoalMutationError = unknown;
+export type CreateGoalMutationVariables = {
+  boardPublicId: string;
+  data: CreateGoalDto;
+};
+
+/** @summary Add a goal */
+export const useCreateGoal = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createGoal>>,
+      TError,
+      CreateGoalMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createGoal>>,
+  TError,
+  CreateGoalMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreateGoalMutationOptions(options), queryClient);
+};
+
+export type updateGoalResponse200 = {
+  data: GoalDtoOutput;
+  status: 200;
+};
+
+export type updateGoalResponseSuccess = updateGoalResponse200 & {
+  headers: Headers;
+};
+export type updateGoalResponse = updateGoalResponseSuccess;
+
+export const getUpdateGoalUrl = (goalPublicId: string) => {
+  return `/goals/${goalPublicId}`;
+};
+
+/**
+ * @summary Edit a goal
+ */
+export const updateGoal = async (
+  goalPublicId: string,
+  updateGoalDto: UpdateGoalDto,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<updateGoalResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<
+      string | readonly string[] | undefined
+    >(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return customFetch<updateGoalResponse>(getUpdateGoalUrl(goalPublicId), {
+    credentials: "include",
+    ...options,
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      ...getHeaders(options?.headers),
+    },
+    body: JSON.stringify(updateGoalDto),
+  });
+};
+
+export const getUpdateGoalMutationKey = () => ["updateGoal"] as const;
+
+export const getUpdateGoalMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateGoal>>,
+    TError,
+    UpdateGoalMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateGoal>>,
+  TError,
+  UpdateGoalMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUpdateGoalMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateGoal>>,
+    UpdateGoalMutationVariables
+  > = (props) => {
+    const { goalPublicId, data } = props ?? {};
+
+    return updateGoal(goalPublicId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateGoalMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateGoal>>
+>;
+export type UpdateGoalMutationBody = UpdateGoalDto;
+export type UpdateGoalMutationError = unknown;
+export type UpdateGoalMutationVariables = {
+  goalPublicId: string;
+  data: UpdateGoalDto;
+};
+
+/** @summary Edit a goal */
+export const useUpdateGoal = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateGoal>>,
+      TError,
+      UpdateGoalMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateGoal>>,
+  TError,
+  UpdateGoalMutationVariables,
+  TContext
+> => {
+  return useMutation(getUpdateGoalMutationOptions(options), queryClient);
+};
+
+export type deleteGoalResponse200 = {
+  data: GoalSuccessDtoOutput;
+  status: 200;
+};
+
+export type deleteGoalResponseSuccess = deleteGoalResponse200 & {
+  headers: Headers;
+};
+export type deleteGoalResponse = deleteGoalResponseSuccess;
+
+export const getDeleteGoalUrl = (goalPublicId: string) => {
+  return `/goals/${goalPublicId}`;
+};
+
+/**
+ * @summary Delete a goal
+ */
+export const deleteGoal = async (
+  goalPublicId: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<deleteGoalResponse> => {
+  return customFetch<deleteGoalResponse>(getDeleteGoalUrl(goalPublicId), {
+    credentials: "include",
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteGoalMutationKey = () => ["deleteGoal"] as const;
+
+export const getDeleteGoalMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteGoal>>,
+    TError,
+    DeleteGoalMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteGoal>>,
+  TError,
+  DeleteGoalMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeleteGoalMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteGoal>>,
+    DeleteGoalMutationVariables
+  > = (props) => {
+    const { goalPublicId } = props ?? {};
+
+    return deleteGoal(goalPublicId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteGoalMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteGoal>>
+>;
+
+export type DeleteGoalMutationError = unknown;
+export type DeleteGoalMutationVariables = { goalPublicId: string };
+
+/** @summary Delete a goal */
+export const useDeleteGoal = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteGoal>>,
+      TError,
+      DeleteGoalMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof deleteGoal>>,
+  TError,
+  DeleteGoalMutationVariables,
+  TContext
+> => {
+  return useMutation(getDeleteGoalMutationOptions(options), queryClient);
+};
+
+export type linkGoalCardResponse200 = {
+  data: GoalSuccessDtoOutput;
+  status: 200;
+};
+
+export type linkGoalCardResponseSuccess = linkGoalCardResponse200 & {
+  headers: Headers;
+};
+export type linkGoalCardResponse = linkGoalCardResponseSuccess;
+
+export const getLinkGoalCardUrl = (
+  goalPublicId: string,
+  cardPublicId: string,
+) => {
+  return `/goals/${goalPublicId}/cards/${cardPublicId}`;
+};
+
+/**
+ * @summary Link a card
+ */
+export const linkGoalCard = async (
+  goalPublicId: string,
+  cardPublicId: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<linkGoalCardResponse> => {
+  return customFetch<linkGoalCardResponse>(
+    getLinkGoalCardUrl(goalPublicId, cardPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "PUT",
+    },
+  );
+};
+
+export const getLinkGoalCardMutationKey = () => ["linkGoalCard"] as const;
+
+export const getLinkGoalCardMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof linkGoalCard>>,
+    TError,
+    LinkGoalCardMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof linkGoalCard>>,
+  TError,
+  LinkGoalCardMutationVariables,
+  TContext
+> => {
+  const mutationKey = getLinkGoalCardMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof linkGoalCard>>,
+    LinkGoalCardMutationVariables
+  > = (props) => {
+    const { goalPublicId, cardPublicId } = props ?? {};
+
+    return linkGoalCard(goalPublicId, cardPublicId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LinkGoalCardMutationResult = NonNullable<
+  Awaited<ReturnType<typeof linkGoalCard>>
+>;
+
+export type LinkGoalCardMutationError = unknown;
+export type LinkGoalCardMutationVariables = {
+  goalPublicId: string;
+  cardPublicId: string;
+};
+
+/** @summary Link a card */
+export const useLinkGoalCard = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof linkGoalCard>>,
+      TError,
+      LinkGoalCardMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof linkGoalCard>>,
+  TError,
+  LinkGoalCardMutationVariables,
+  TContext
+> => {
+  return useMutation(getLinkGoalCardMutationOptions(options), queryClient);
+};
+
+export type unlinkGoalCardResponse200 = {
+  data: GoalSuccessDtoOutput;
+  status: 200;
+};
+
+export type unlinkGoalCardResponseSuccess = unlinkGoalCardResponse200 & {
+  headers: Headers;
+};
+export type unlinkGoalCardResponse = unlinkGoalCardResponseSuccess;
+
+export const getUnlinkGoalCardUrl = (
+  goalPublicId: string,
+  cardPublicId: string,
+) => {
+  return `/goals/${goalPublicId}/cards/${cardPublicId}`;
+};
+
+/**
+ * @summary Unlink a card
+ */
+export const unlinkGoalCard = async (
+  goalPublicId: string,
+  cardPublicId: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<unlinkGoalCardResponse> => {
+  return customFetch<unlinkGoalCardResponse>(
+    getUnlinkGoalCardUrl(goalPublicId, cardPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+export const getUnlinkGoalCardMutationKey = () => ["unlinkGoalCard"] as const;
+
+export const getUnlinkGoalCardMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof unlinkGoalCard>>,
+    TError,
+    UnlinkGoalCardMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof unlinkGoalCard>>,
+  TError,
+  UnlinkGoalCardMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUnlinkGoalCardMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof unlinkGoalCard>>,
+    UnlinkGoalCardMutationVariables
+  > = (props) => {
+    const { goalPublicId, cardPublicId } = props ?? {};
+
+    return unlinkGoalCard(goalPublicId, cardPublicId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UnlinkGoalCardMutationResult = NonNullable<
+  Awaited<ReturnType<typeof unlinkGoalCard>>
+>;
+
+export type UnlinkGoalCardMutationError = unknown;
+export type UnlinkGoalCardMutationVariables = {
+  goalPublicId: string;
+  cardPublicId: string;
+};
+
+/** @summary Unlink a card */
+export const useUnlinkGoalCard = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof unlinkGoalCard>>,
+      TError,
+      UnlinkGoalCardMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof unlinkGoalCard>>,
+  TError,
+  UnlinkGoalCardMutationVariables,
+  TContext
+> => {
+  return useMutation(getUnlinkGoalCardMutationOptions(options), queryClient);
 };

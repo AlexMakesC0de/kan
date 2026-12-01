@@ -24,8 +24,8 @@ export function useExtBoardView(
   const isArchived = boardData?.isArchived ?? false;
   const view = parseBoardView(router.query.view, { isTemplate, isArchived });
   const availableViews: BoardView[] = isArchived
-    ? ["grid", "board", "calendar", "timeline", "people"]
-    : ["grid", "board", "calendar", "timeline", "people", "charts"];
+    ? ["grid", "board", "calendar", "timeline", "people", "goals"]
+    : ["grid", "board", "calendar", "timeline", "people", "goals", "charts"];
 
   const setView = (nextView: BoardView) => {
     const nextQuery = { ...router.query };

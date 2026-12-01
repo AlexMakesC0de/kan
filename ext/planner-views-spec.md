@@ -14,8 +14,8 @@ ships as its own PR on its own `feat/` branch, in this order. Phases are marked 
 | 3b | Calendar Week view (desktop) | done |
 | 4 | My Day page (pinned for today, suggestions, Assigned to me) | done |
 | 5 | People view (columns per person, drag to reassign) | done |
-| 6 | Card start dates and the Timeline view (Gantt) | in review |
-| 7 | Goals view (board goals with linked cards) | planned |
+| 6 | Card start dates and the Timeline view (Gantt) | done |
+| 7 | Goals view (board goals with linked cards) | in review |
 
 Phases 5 to 7: design approved in chat on 2026-12-01. A Planner plan maps to a Kan board (buckets are lists, tasks are
 cards), so the new views are board tabs. Planner portfolios (groups of plans) are out of scope; the workspace and the
@@ -423,6 +423,8 @@ Module `apps/api/src/modules/ext-goals/`, tag `Extended Reports`, board rule abo
   - No internal IDs and no emails.
 - Links to archived or deleted cards are kept but not returned or counted, so restoring a card brings it back.
 - Writes return the updated goal, or `{ success: true }` for link, unlink and delete.
+- Malformed bodies (an empty name, a bad date, an unknown status) are 400 from the DTO validation pipe, before the
+  service runs.
 
 ### Goals tab
 
@@ -443,7 +445,7 @@ Module `apps/api/src/modules/ext-goals/`, tag `Extended Reports`, board rule abo
 
 `views/ext-board/GoalMenuItem.tsx`: "Link to goal" submenu in the card context menu, listing the board's goals with a
 check on linked ones; choosing one links or unlinks.
-- Hidden on templates.
+- Hidden on templates and for users without `card:edit`.
 - The goals query runs only when the submenu first opens, so boards that never use goals make no extra request.
 - The submenu says "No goals yet" when the board has none.
 
@@ -465,7 +467,8 @@ check on linked ones; choosing one links or unlinks.
   - Schedule and goals omit archived and deleted cards.
   - Linking a card from another board is 404, and link and unlink are idempotent.
   - Deleted goals are hidden and are 404 on write.
-  - The 100-goal cap holds under concurrent creates.
+  - The 100-goal cap holds under concurrent creates. The test runs on in-memory PGLite, which serializes transactions,
+    so it proves the count and insert share one transaction, not the board row lock under real parallel load.
   - Responses carry no internal IDs and no emails.
 - Calendar: drop from panel to day sets the date; drop from day to panel clears it; drop on the same day does nothing.
 - API (phase 4): pin and unpin are idempotent; a user never sees another user's pins; pins for other days are not

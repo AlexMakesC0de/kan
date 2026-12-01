@@ -38,6 +38,7 @@ import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
 import { isPlaceholderPublicId } from "~/utils/helpers";
 import { getCardMemberOptions } from "~/views/card/components/memberOptions";
+import { GoalMenuItem } from "~/views/ext-board/GoalMenuItem";
 import { MyDayMenuItem } from "~/views/ext-board/MyDayMenuItem";
 import { findCardInList } from "../boardUpdates";
 
@@ -382,6 +383,12 @@ export function CardContextMenu({
             <MyDayMenuItem
               cardPublicId={cardPublicId}
               isTemplate={isTemplate}
+            />
+            <GoalMenuItem
+              cardPublicId={cardPublicId}
+              boardPublicId={board.publicId}
+              isTemplate={isTemplate}
+              canEdit={canEditCard}
             />
             <ContextMenu.Item
               className={itemClass}
