@@ -11,7 +11,7 @@ export function useBoardSearchQuery(): string {
   return queryString(router.query.q) ?? "";
 }
 
-export function BoardSearch() {
+export function BoardSearch({ disabled = false }: { disabled?: boolean }) {
   const router = useRouter();
   const current = useBoardSearchQuery();
   const [open, setOpen] = useState(current.length > 0);
@@ -40,13 +40,16 @@ export function BoardSearch() {
     setOpen(false);
   };
 
-  if (!open)
+  // Stays mounted while disabled, so the query is kept for views that use it.
+  if (!open || disabled)
     return (
       <button
         type="button"
         aria-label={t`Search cards`}
+        disabled={disabled}
+        title={disabled ? t`Not available in this view` : undefined}
         onClick={() => setOpen(true)}
-        className="flex h-[30px] items-center rounded-md border border-light-600 bg-light-50 px-2 text-light-900 hover:text-light-1000 dark:border-dark-600 dark:bg-dark-50 dark:text-dark-900 dark:hover:text-dark-1000"
+        className="flex h-[30px] items-center rounded-md border border-light-600 bg-light-50 px-2 text-light-900 hover:text-light-1000 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:text-light-900 dark:border-dark-600 dark:bg-dark-50 dark:text-dark-900 dark:hover:text-dark-1000 dark:disabled:hover:text-dark-900"
       >
         <HiMagnifyingGlass className="h-4 w-4" />
       </button>

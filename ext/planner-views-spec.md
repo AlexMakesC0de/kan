@@ -79,7 +79,8 @@ Upstream files edited: `views/board/components/ViewToggle.tsx`, `views/board/ind
 - While a search is active, card drag is disabled (each card's sortable is disabled, which covers the mouse and
   keyboard sensors) because a card's new index would be computed against a filtered list. List drag stays enabled. Context-menu
   moves are unaffected (they do not depend on the filtered order).
-- On the Charts tab the Filter and Search controls are hidden, because the charts show whole-board totals.
+- On the Charts tab the Filter and Search controls stay in place but are disabled (greyed out, with a "Not available in
+  this view" hint), because the charts show whole-board totals. A search query is kept for the views that use it.
 
 ### Charts tab
 
@@ -222,15 +223,17 @@ Module `apps/api/src/modules/ext-my-day/`, tag `Extended Reports` so it generate
 - **Tabs.** Order: Grid, Board, Calendar, Timeline, People, Goals, Charts (`?view=timeline`, `people`, `goals`).
   Phase 5 edits `views/board/components/ViewToggle.tsx` once, adding all three to `BoardView`, the icons and the
   labels. Which tabs show is decided only in `views/ext-board/boardView.ts`, so phases 6 and 7 do not touch
-  `ViewToggle`. Labels show from the `xl` breakpoint; below it the tabs are icons only, with the label in `aria-label`
-  and `title`. Templates still show Lists only.
+  `ViewToggle`. Labels show while the header has room. `views/ext-board/useFitToolbar.ts` watches the header: when
+  it overflows, the tabs become icons only (label kept in `aria-label` and `title`), and if it still overflows the
+  toolbar moves to its own row under the title. Each step remembers the width it needed and undoes itself once that
+  width is back, so the layout does not flicker. Templates still show Lists only.
 - **Archived boards** behave as upstream: no extra lock. Lists and Calendar stay editable there today and card writes
   have no archive check, so the new views and endpoints do not add one.
 - **Free cloud plan.** Timeline, People and Goals follow Calendar: when `isFreeCloudPlan` is set they show the same
   upgrade prompt instead of the view.
 - **List statuses** load for People and Timeline as for Grid and Calendar (`needsStatuses`), so Done and Late are right.
-- **Filter and Search** apply to People and Timeline. On Goals they are hidden, as on Charts, because goal cards come
-  from the goals API.
+- **Filter and Search** apply to People and Timeline. On Goals they are disabled, as on Charts, because goal cards
+  come from the goals API.
 - **Other people's changes.** Start dates and goals refresh after your own writes and when the window regains focus.
   Board events do not carry them in this version.
 - **Keyboard.** The keyboard path for reassigning is the existing Members submenu in the card menu. Timeline bars and
@@ -376,7 +379,7 @@ set, change or clear.
 
 Upstream files edited:
 - `views/board/components/CardContextMenu.tsx`: one line rendering the extension menu item, next to Add to My Day.
-- `views/board/index.tsx`: render branch, and hiding Filter and Search on Goals.
+- `views/board/index.tsx`: render branch, and disabling Filter and Search on Goals.
 - `apps/api/src/app.module.ts`, `apps/api/openapi.json` and the extension client (regenerated).
 
 ### Data
