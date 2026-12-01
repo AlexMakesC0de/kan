@@ -11,7 +11,7 @@ export function BoardChartsView({
   boardPublicId: string;
 }) {
   return (
-    <div className="relative z-10 h-full overflow-y-auto px-5 pb-10 md:px-8">
+    <div className="relative z-0 h-full overflow-y-auto px-5 pb-10 md:px-8">
       <div className="mx-auto max-w-[1200px]">
         <div className="mb-4 flex justify-end">
           <Link
