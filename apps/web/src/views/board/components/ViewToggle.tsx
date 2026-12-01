@@ -18,6 +18,7 @@ interface ViewToggleProps {
   view: BoardView;
   onChange: (view: BoardView) => void;
   views: BoardView[];
+  compact?: boolean;
 }
 
 const TAB_ICONS: Record<BoardView, IconType> = {
@@ -41,7 +42,12 @@ const tabLabel = (view: BoardView) =>
     charts: t`Charts`,
   })[view];
 
-const ViewToggle = ({ view, onChange, views }: ViewToggleProps) => {
+const ViewToggle = ({
+  view,
+  onChange,
+  views,
+  compact = false,
+}: ViewToggleProps) => {
   const baseButtonClasses =
     "flex items-center gap-1.5 rounded-[5px] px-2.5 py-1.5 text-xs font-semibold transition-colors sm:px-3";
   const activeClasses =
@@ -71,7 +77,7 @@ const ViewToggle = ({ view, onChange, views }: ViewToggleProps) => {
             )}
           >
             <Icon className="h-4 w-4" />
-            <span className="hidden xl:inline">{tabLabel(v)}</span>
+            {!compact && <span>{tabLabel(v)}</span>}
           </button>
         );
       })}

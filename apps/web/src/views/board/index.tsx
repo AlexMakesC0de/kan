@@ -31,6 +31,7 @@ import {
   HiOutlineRectangleStack,
   HiOutlineSquare3Stack3D,
 } from "react-icons/hi2";
+import { twMerge } from "tailwind-merge";
 
 import {
   useGetBoard,
@@ -73,6 +74,7 @@ import { PeopleView } from "~/views/ext-board/PeopleView";
 import { TimelineView } from "~/views/ext-board/TimelineView";
 import { UnscheduledPanel } from "~/views/ext-board/UnscheduledPanel";
 import { useExtBoardView } from "~/views/ext-board/useExtBoardView";
+import { useFitToolbar } from "~/views/ext-board/useFitToolbar";
 import { ListStatusModal } from "~/views/ext-reports/components/ListStatusModal";
 import { findCardInList } from "./boardUpdates";
 import BoardDropdown from "./components/BoardDropdown";
@@ -245,6 +247,9 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
   } = useExtBoardView(boardId ?? "", boardData, !!isTemplate);
   // Search and filters do not apply to these views, so they stay visible but disabled.
   const toolbarDisabled = view === "charts" || view === "goals";
+  const headerRef = useRef<HTMLDivElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const fitLevel = useFitToolbar(headerRef, toolbarRef, !!boardData);
 
   useEffect(() => {
     if (router.isReady && boardId && !isQueryLoading) {
@@ -865,7 +870,13 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
       />
       <div className="relative flex h-full flex-col">
         <PatternedBackground />
-        <div className="z-10 flex w-full flex-col justify-between p-6 md:flex-row md:p-8">
+        <div
+          ref={headerRef}
+          className={twMerge(
+            "z-10 flex w-full flex-col justify-between p-6 md:flex-row md:p-8",
+            fitLevel === 2 && "md:flex-col",
+          )}
+        >
           {isLoading && !boardData && (
             <div className="flex h-[2.3rem] items-center">
               <div className="h-4 w-32 animate-pulse rounded bg-light-300 dark:bg-dark-300" />
@@ -892,7 +903,13 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
               {t`${isTemplate ? "Template" : "Board"} not found`}
             </p>
           )}
-          <div className="order-1 mb-4 flex items-center justify-end space-x-1.5 sm:space-x-2 md:order-2 md:mb-0">
+          <div
+            ref={toolbarRef}
+            className={twMerge(
+              "order-1 mb-4 flex items-center justify-end space-x-1.5 sm:space-x-2 md:order-2 md:mb-0",
+              fitLevel === 2 && "md:mt-3",
+            )}
+          >
             {isTemplate && (
               <div className="inline-flex cursor-default items-center justify-center rounded-md border border-light-300 bg-light-50 px-3 py-2 text-xs font-semibold whitespace-nowrap text-light-950 shadow-xs dark:border-dark-300 dark:bg-dark-50 dark:text-dark-950">
                 <span className="mr-2">
@@ -917,6 +934,7 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
                       view={view}
                       onChange={handleViewChange}
                       views={availableViews}
+                      compact={fitLevel > 0}
                     />
                     <BoardSearch disabled={toolbarDisabled} />
                     <Filters

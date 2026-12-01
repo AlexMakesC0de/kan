@@ -223,8 +223,10 @@ Module `apps/api/src/modules/ext-my-day/`, tag `Extended Reports` so it generate
 - **Tabs.** Order: Grid, Board, Calendar, Timeline, People, Goals, Charts (`?view=timeline`, `people`, `goals`).
   Phase 5 edits `views/board/components/ViewToggle.tsx` once, adding all three to `BoardView`, the icons and the
   labels. Which tabs show is decided only in `views/ext-board/boardView.ts`, so phases 6 and 7 do not touch
-  `ViewToggle`. Labels show from the `xl` breakpoint; below it the tabs are icons only, with the label in `aria-label`
-  and `title`. Templates still show Lists only.
+  `ViewToggle`. Labels show while the header has room. `views/ext-board/useFitToolbar.ts` watches the header: when
+  it overflows, the tabs become icons only (label kept in `aria-label` and `title`), and if it still overflows the
+  toolbar moves to its own row under the title. Each step remembers the width it needed and undoes itself once that
+  width is back, so the layout does not flicker. Templates still show Lists only.
 - **Archived boards** behave as upstream: no extra lock. Lists and Calendar stay editable there today and card writes
   have no archive check, so the new views and endpoints do not add one.
 - **Free cloud plan.** Timeline, People and Goals follow Calendar: when `isFreeCloudPlan` is set they show the same
