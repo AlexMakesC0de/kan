@@ -21,6 +21,15 @@ describe("parseBoardView", () => {
     expect(parseBoardView("grid", { ...open, isTemplate: true })).toBe("board");
   });
 
+  it("accepts people but not views that have not shipped", () => {
+    expect(parseBoardView("people", open)).toBe("people");
+    expect(parseBoardView("people", { ...open, isArchived: true })).toBe(
+      "people",
+    );
+    expect(parseBoardView("timeline", open)).toBe("board");
+    expect(parseBoardView("goals", open)).toBe("board");
+  });
+
   it("forces the board view on templates", () => {
     expect(parseBoardView("calendar", { ...open, isTemplate: true })).toBe(
       "board",

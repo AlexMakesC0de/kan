@@ -2,13 +2,17 @@ import type { IconType } from "react-icons";
 import { t } from "@lingui/core/macro";
 import {
   HiCalendarDays,
+  HiOutlineBars3BottomLeft,
   HiOutlineChartPie,
+  HiOutlineSquares2X2,
   HiOutlineTableCells,
-  HiOutlineViewColumns,
+  HiOutlineTrophy,
+  HiOutlineUserGroup,
 } from "react-icons/hi2";
 import { twMerge } from "tailwind-merge";
 
-export type BoardView = "grid" | "board" | "calendar" | "charts";
+export type BoardView =
+  "grid" | "board" | "calendar" | "timeline" | "people" | "goals" | "charts";
 
 interface ViewToggleProps {
   view: BoardView;
@@ -18,16 +22,22 @@ interface ViewToggleProps {
 
 const TAB_ICONS: Record<BoardView, IconType> = {
   grid: HiOutlineTableCells,
-  board: HiOutlineViewColumns,
+  board: HiOutlineSquares2X2,
   calendar: HiCalendarDays,
+  timeline: HiOutlineBars3BottomLeft,
+  people: HiOutlineUserGroup,
+  goals: HiOutlineTrophy,
   charts: HiOutlineChartPie,
 };
 
 const tabLabel = (view: BoardView) =>
   ({
     grid: t`Grid`,
-    board: t`Lists`,
+    board: t`Board`,
     calendar: t`Calendar`,
+    timeline: t`Timeline`,
+    people: t`People`,
+    goals: t`Goals`,
     charts: t`Charts`,
   })[view];
 
@@ -53,6 +63,7 @@ const ViewToggle = ({ view, onChange, views }: ViewToggleProps) => {
             role="tab"
             aria-selected={view === v}
             aria-label={tabLabel(v)}
+            title={tabLabel(v)}
             onClick={() => onChange(v)}
             className={twMerge(
               baseButtonClasses,
@@ -60,7 +71,7 @@ const ViewToggle = ({ view, onChange, views }: ViewToggleProps) => {
             )}
           >
             <Icon className="h-4 w-4" />
-            <span className="hidden sm:inline">{tabLabel(v)}</span>
+            <span className="hidden xl:inline">{tabLabel(v)}</span>
           </button>
         );
       })}

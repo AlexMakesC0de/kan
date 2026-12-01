@@ -1,3 +1,4 @@
+import type { IconType } from "react-icons";
 import Link from "next/link";
 import { useState } from "react";
 import { twMerge } from "tailwind-merge";
@@ -12,6 +13,7 @@ const Button: React.FC<{
   current: boolean;
   name: string;
   json: object;
+  icon?: IconType;
   isCollapsed?: boolean;
   onCloseSideNav?: () => void;
   keyboardShortcut: KeyboardShortcut;
@@ -20,6 +22,7 @@ const Button: React.FC<{
   current,
   name,
   json,
+  icon: Icon,
   isCollapsed = false,
   keyboardShortcut,
   onCloseSideNav,
@@ -62,7 +65,11 @@ const Button: React.FC<{
             : "gap-x-3",
         )}
       >
-        <LottieIcon index={index} json={json} isPlaying={isHovered} />
+        {Icon ? (
+          <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+        ) : (
+          <LottieIcon index={index} json={json} isPlaying={isHovered} />
+        )}
         <span className={twMerge(isCollapsed && "md:hidden")}>{name}</span>
       </div>
       {!isCollapsed && (

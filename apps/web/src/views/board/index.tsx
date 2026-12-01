@@ -68,6 +68,7 @@ import { DeleteCardConfirmation } from "~/views/card/components/DeleteCardConfir
 import { BoardChartsView } from "~/views/ext-board/BoardChartsView";
 import { BoardSearch } from "~/views/ext-board/BoardSearch";
 import { GridView } from "~/views/ext-board/GridView";
+import { PeopleView } from "~/views/ext-board/PeopleView";
 import { UnscheduledPanel } from "~/views/ext-board/UnscheduledPanel";
 import { useExtBoardView } from "~/views/ext-board/useExtBoardView";
 import { ListStatusModal } from "~/views/ext-reports/components/ListStatusModal";
@@ -123,6 +124,9 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
     useState<PublicListId>("");
   const [newCardInitialDueDate, setNewCardInitialDueDate] =
     useState<Date | null>(null);
+  const [newCardInitialMembers, setNewCardInitialMembers] = useState<string[]>(
+    [],
+  );
   const [isInitialLoading, setIsInitialLoading] = useState(true);
 
   const { ref: scrollRef, onMouseDown } = useDragToScroll({
@@ -408,6 +412,7 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
 
     setSelectedPublicListId(targetListPublicId);
     setNewCardInitialDueDate(date);
+    setNewCardInitialMembers([]);
     openModal("NEW_CARD");
   };
 
@@ -417,6 +422,17 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
 
     setSelectedPublicListId(targetListPublicId);
     setNewCardInitialDueDate(null);
+    setNewCardInitialMembers([]);
+    openModal("NEW_CARD");
+  };
+
+  const openNewCardForMember = (memberPublicId: string | null) => {
+    const targetListPublicId = visibleLists[0]?.publicId;
+    if (!canCreateCard || !targetListPublicId || isFreeCloudPlan) return;
+
+    setSelectedPublicListId(targetListPublicId);
+    setNewCardInitialDueDate(null);
+    setNewCardInitialMembers(memberPublicId ? [memberPublicId] : []);
     openModal("NEW_CARD");
   };
 
@@ -712,6 +728,7 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
             listPublicId={selectedPublicListId}
             queryParams={queryParams}
             initialDueDate={newCardInitialDueDate}
+            initialMemberPublicIds={newCardInitialMembers}
           />
         </Modal>
 
@@ -982,6 +999,25 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
               storedStatuses={storedStatuses}
               cardPrefix={boardData?.workspace.cardPrefix ?? null}
               getCardHref={getCardHref}
+            />
+          ) : view === "people" ? (
+            <PeopleView
+              lists={visibleLists}
+              totalCards={
+                boardData?.lists.reduce((n, l) => n + l.cards.length, 0) ?? 0
+              }
+              isLoading={!boardData || statusesLoading}
+              storedStatuses={storedStatuses}
+              boardMembers={boardData?.workspace.members ?? []}
+              cardPrefix={boardData?.workspace.cardPrefix ?? null}
+              getCardHref={getCardHref}
+              canEditCard={canEditCard}
+              canCreateCard={canCreateCard}
+              searchActive={searchActive}
+              isLocked={isFreeCloudPlan}
+              upgradeUrl={upgradeUrl}
+              queryParams={queryParams}
+              onAddCard={openNewCardForMember}
             />
           ) : view === "charts" && boardData ? (
             <BoardChartsView
