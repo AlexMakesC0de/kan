@@ -13,7 +13,7 @@ ships as its own PR on its own `feat/` branch, in this order. Phases are marked 
 | 3a | Unscheduled tasks panel on the calendar | done |
 | 3b | Calendar Week view (desktop) | done |
 | 4 | My Day page (pinned for today, suggestions, Assigned to me) | done |
-| 5 | People view (columns per person, drag to reassign) | planned |
+| 5 | People view (columns per person, drag to reassign) | in review |
 | 6 | Card start dates and the Timeline view (Gantt) | planned |
 | 7 | Goals view (board goals with linked cards) | planned |
 
