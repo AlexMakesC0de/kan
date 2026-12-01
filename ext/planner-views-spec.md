@@ -13,8 +13,8 @@ ships as its own PR on its own `feat/` branch, in this order. Phases are marked 
 | 3a | Unscheduled tasks panel on the calendar | done |
 | 3b | Calendar Week view (desktop) | done |
 | 4 | My Day page (pinned for today, suggestions, Assigned to me) | done |
-| 5 | People view (columns per person, drag to reassign) | in review |
-| 6 | Card start dates and the Timeline view (Gantt) | planned |
+| 5 | People view (columns per person, drag to reassign) | done |
+| 6 | Card start dates and the Timeline view (Gantt) | in review |
 | 7 | Goals view (board goals with linked cards) | planned |
 
 Phases 5 to 7: design approved in chat on 2026-12-01. A Planner plan maps to a Kan board (buckets are lists, tasks are
@@ -325,7 +325,9 @@ Module `apps/api/src/modules/ext-schedule/`, tag `Extended Reports`, board rule 
 set, change or clear.
 - It reads `GET /cards/:cardPublicId/start-date` and edits with the card view's existing `canEdit`
   (`canEditCard || isCreator`).
-- Hidden on templates. A save also invalidates the board's schedule query.
+- Hidden on templates, and on archived cards (the endpoint is 404 for them). A save also invalidates the board's
+  schedule query.
+- A start date after the due date is refused before saving, with the same message the API returns.
 
 ### Timeline
 
@@ -346,6 +348,7 @@ set, change or clear.
   - No dates: the row shows no bar.
   - Done cards' bars are muted; late cards (due before today and not done) are red.
   - Each list row has a summary bar from its earliest bar start to its latest bar end.
+  - A bar too short for its title shows the title beside it.
 - **Editing** needs `canEditCard`. All shifts use calendar-day arithmetic (`addDays`), so DST changes cannot move a
   date to the wrong day.
   - Drag a bar to move it by whole days. The start stays at the start of its day; the due date keeps its local time
