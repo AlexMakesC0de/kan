@@ -24,8 +24,8 @@ export function useExtBoardView(
   const isArchived = boardData?.isArchived ?? false;
   const view = parseBoardView(router.query.view, { isTemplate, isArchived });
   const availableViews: BoardView[] = isArchived
-    ? ["grid", "board", "calendar", "people"]
-    : ["grid", "board", "calendar", "people", "charts"];
+    ? ["grid", "board", "calendar", "timeline", "people"]
+    : ["grid", "board", "calendar", "timeline", "people", "charts"];
 
   const setView = (nextView: BoardView) => {
     const nextQuery = { ...router.query };
@@ -33,6 +33,7 @@ export function useExtBoardView(
     else nextQuery.view = nextView;
     delete nextQuery.sort;
     delete nextQuery.dir;
+    delete nextQuery.zoom;
     void router.push({ pathname: router.pathname, query: nextQuery });
   };
 
@@ -46,7 +47,10 @@ export function useExtBoardView(
 
   // The list-statuses endpoint 404s for templates, so only regular boards ask.
   const needsStatuses =
-    view === "grid" || view === "calendar" || view === "people";
+    view === "grid" ||
+    view === "calendar" ||
+    view === "timeline" ||
+    view === "people";
   const statusQuery = useGetListStatuses(boardPublicId, {
     query: {
       enabled: !!boardData && !isTemplate && needsStatuses,

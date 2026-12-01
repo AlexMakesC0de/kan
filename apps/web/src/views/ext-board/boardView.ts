@@ -6,6 +6,7 @@ const AVAILABLE_VIEWS: readonly BoardView[] = [
   "grid",
   "board",
   "calendar",
+  "timeline",
   "people",
   "charts",
 ];

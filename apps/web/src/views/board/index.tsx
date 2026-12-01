@@ -69,6 +69,7 @@ import { BoardChartsView } from "~/views/ext-board/BoardChartsView";
 import { BoardSearch } from "~/views/ext-board/BoardSearch";
 import { GridView } from "~/views/ext-board/GridView";
 import { PeopleView } from "~/views/ext-board/PeopleView";
+import { TimelineView } from "~/views/ext-board/TimelineView";
 import { UnscheduledPanel } from "~/views/ext-board/UnscheduledPanel";
 import { useExtBoardView } from "~/views/ext-board/useExtBoardView";
 import { ListStatusModal } from "~/views/ext-reports/components/ListStatusModal";
@@ -999,6 +1000,22 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
               storedStatuses={storedStatuses}
               cardPrefix={boardData?.workspace.cardPrefix ?? null}
               getCardHref={getCardHref}
+            />
+          ) : view === "timeline" ? (
+            <TimelineView
+              boardPublicId={boardId ?? ""}
+              lists={visibleLists}
+              totalCards={
+                boardData?.lists.reduce((n, l) => n + l.cards.length, 0) ?? 0
+              }
+              isLoading={!boardData || statusesLoading}
+              storedStatuses={storedStatuses}
+              cardPrefix={boardData?.workspace.cardPrefix ?? null}
+              getCardHref={getCardHref}
+              canEditCard={canEditCard}
+              isLocked={isFreeCloudPlan}
+              upgradeUrl={upgradeUrl}
+              weekStartsOn={workspace.weekStartDay}
             />
           ) : view === "people" ? (
             <PeopleView
