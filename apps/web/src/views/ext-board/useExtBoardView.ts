@@ -45,9 +45,10 @@ export function useExtBoardView(
   );
 
   // The list-statuses endpoint 404s for templates, so only regular boards ask.
+  const needsStatuses = view === "grid" || view === "calendar";
   const statusQuery = useGetListStatuses(boardPublicId, {
     query: {
-      enabled: !!boardData && !isTemplate && view === "grid",
+      enabled: !!boardData && !isTemplate && needsStatuses,
       select: (res) => res.data,
     },
   });
@@ -66,8 +67,8 @@ export function useExtBoardView(
   const listIdsKey = lists?.map((list) => list.publicId).join(",") ?? "";
   const { refetch } = statusQuery;
   useEffect(() => {
-    if (listIdsKey && !isTemplate && view === "grid") void refetch();
-  }, [listIdsKey, isTemplate, view, refetch]);
+    if (listIdsKey && !isTemplate && needsStatuses) void refetch();
+  }, [listIdsKey, isTemplate, needsStatuses, refetch]);
 
   return {
     view,
@@ -76,6 +77,6 @@ export function useExtBoardView(
     searchActive: searchQuery.trim().length > 0,
     visibleLists,
     storedStatuses,
-    statusesLoading: view === "grid" && statusQuery.isPending,
+    statusesLoading: needsStatuses && statusQuery.isPending,
   };
 }

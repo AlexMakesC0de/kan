@@ -68,6 +68,7 @@ import { DeleteCardConfirmation } from "~/views/card/components/DeleteCardConfir
 import { BoardChartsView } from "~/views/ext-board/BoardChartsView";
 import { BoardSearch } from "~/views/ext-board/BoardSearch";
 import { GridView } from "~/views/ext-board/GridView";
+import { UnscheduledPanel } from "~/views/ext-board/UnscheduledPanel";
 import { useExtBoardView } from "~/views/ext-board/useExtBoardView";
 import { ListStatusModal } from "~/views/ext-reports/components/ListStatusModal";
 import { findCardInList } from "./boardUpdates";
@@ -410,9 +411,18 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
     openModal("NEW_CARD");
   };
 
+  const openNewCardUndated = () => {
+    const targetListPublicId = boardData?.lists[0]?.publicId;
+    if (!canCreateCard || !targetListPublicId || isFreeCloudPlan) return;
+
+    setSelectedPublicListId(targetListPublicId);
+    setNewCardInitialDueDate(null);
+    openModal("NEW_CARD");
+  };
+
   const handleCalendarCardDrop = (
     cardPublicId: string,
-    dueDate: Date,
+    dueDate: Date | null,
     onSettled: () => void,
   ) => {
     if (!canEditCard || isFreeCloudPlan) {
@@ -993,6 +1003,19 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
                 upgradeUrl={upgradeUrl}
                 onDateClick={openNewCardForDate}
                 onCardDrop={handleCalendarCardDrop}
+                renderSidePanel={(pendingMove) => (
+                  <UnscheduledPanel
+                    lists={visibleLists}
+                    storedStatuses={storedStatuses}
+                    isLoading={statusesLoading}
+                    pendingMove={pendingMove}
+                    cardPrefix={boardData.workspace.cardPrefix}
+                    getCardHref={getCardHref}
+                    canEditCard={canEditCard}
+                    canCreateCard={canCreateCard}
+                    onAddCard={openNewCardUndated}
+                  />
+                )}
               />
             )
           ) : (
