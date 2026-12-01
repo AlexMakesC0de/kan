@@ -1,5 +1,8 @@
 import { useRouter } from "next/router";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
+
+import type { ListStatus } from "@kan/shared/ext";
+import { useGetListStatuses } from "@kan/api-client/ext-hooks";
 
 import type { BoardView } from "~/views/board/components/ViewToggle";
 import type { BoardList } from "~/views/board/types";
@@ -7,6 +10,7 @@ import { useBoardSearchQuery } from "./BoardSearch";
 import { filterListsBySearch, parseBoardView } from "./boardView";
 
 export function useExtBoardView(
+  boardPublicId: string,
   boardData:
     | {
         isArchived: boolean;
@@ -20,13 +24,15 @@ export function useExtBoardView(
   const isArchived = boardData?.isArchived ?? false;
   const view = parseBoardView(router.query.view, { isTemplate, isArchived });
   const availableViews: BoardView[] = isArchived
-    ? ["board", "calendar"]
-    : ["board", "calendar", "charts"];
+    ? ["grid", "board", "calendar"]
+    : ["grid", "board", "calendar", "charts"];
 
   const setView = (nextView: BoardView) => {
     const nextQuery = { ...router.query };
     if (nextView === "board") delete nextQuery.view;
     else nextQuery.view = nextView;
+    delete nextQuery.sort;
+    delete nextQuery.dir;
     void router.push({ pathname: router.pathname, query: nextQuery });
   };
 
@@ -38,11 +44,38 @@ export function useExtBoardView(
     [lists, searchQuery, cardPrefix],
   );
 
+  // The list-statuses endpoint 404s for templates, so only regular boards ask.
+  const statusQuery = useGetListStatuses(boardPublicId, {
+    query: {
+      enabled: !!boardData && !isTemplate && view === "grid",
+      select: (res) => res.data,
+    },
+  });
+  const statusItems =
+    statusQuery.data && "items" in statusQuery.data
+      ? statusQuery.data.items
+      : undefined;
+  const storedStatuses = useMemo(() => {
+    const map: Record<string, ListStatus | undefined> = {};
+    statusItems?.forEach((item) => {
+      if (!item.isDefault) map[item.publicId] = item.status;
+    });
+    return map;
+  }, [statusItems]);
+
+  const listIdsKey = lists?.map((list) => list.publicId).join(",") ?? "";
+  const { refetch } = statusQuery;
+  useEffect(() => {
+    if (listIdsKey && !isTemplate && view === "grid") void refetch();
+  }, [listIdsKey, isTemplate, view, refetch]);
+
   return {
     view,
     availableViews,
     setView,
     searchActive: searchQuery.trim().length > 0,
     visibleLists,
+    storedStatuses,
+    statusesLoading: view === "grid" && statusQuery.isPending,
   };
 }

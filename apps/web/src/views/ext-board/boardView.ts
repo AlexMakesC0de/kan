@@ -1,9 +1,13 @@
-import type { BoardView } from "~/views/board/components/ViewToggle";
 import type { SearchableCard } from "./search";
+import type { BoardView } from "~/views/board/components/ViewToggle";
 import { matchesCardSearch } from "./search";
 
-// Grid joins this list in phase 2.
-const AVAILABLE_VIEWS: readonly BoardView[] = ["board", "calendar", "charts"];
+const AVAILABLE_VIEWS: readonly BoardView[] = [
+  "grid",
+  "board",
+  "calendar",
+  "charts",
+];
 
 export function parseBoardView(
   value: string | string[] | undefined,
