@@ -12,7 +12,7 @@ ships as its own PR on its own `feat/` branch, in this order. Phases are marked 
 | 2 | Shared rules move, then the Grid view (read-only table) | done |
 | 3a | Unscheduled tasks panel on the calendar | done |
 | 3b | Calendar Week view (desktop) | done |
-| 4 | My Day page (pinned for today, suggestions, Assigned to me) | in review |
+| 4 | My Day page (pinned for today, suggestions, Assigned to me) | done |
 
 ## Shared rules
 

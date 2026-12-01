@@ -35,7 +35,7 @@ export const getAccessibleBoards = async (
         userId: args.userId,
       });
 
-  if (memberBoardIds && memberBoardIds.length === 0) return [];
+  if (memberBoardIds?.length === 0) return [];
 
   return db
     .select({
