@@ -7,8 +7,6 @@ import {
 import type { AccessibleBoard } from "@kan/db/ext/reporting.repo";
 import * as reportingRepo from "@kan/db/ext/reporting.repo";
 import * as boardRepo from "@kan/db/repository/board.repo";
-import * as permissionRepo from "@kan/db/repository/permission.repo";
-import * as workspaceRepo from "@kan/db/repository/workspace.repo";
 import {
   assertBoardAccess,
   assertPermission,
@@ -16,6 +14,7 @@ import {
 
 import type { ListStatus, Priority } from "@kan/shared/ext";
 import { db } from "../../common/session.util.js";
+import { resolveScope } from "./scope.js";
 import { PRIORITIES, resolveListStatus, resolvePriority } from "@kan/shared/ext";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -50,43 +49,6 @@ const boardRef = (board: AccessibleBoard) => ({
 
 @Injectable()
 export class ReportingService {
-  private async resolveScope(input: {
-    workspacePublicId: string;
-    boardPublicId?: string;
-    userId: string;
-  }) {
-    const workspace = await workspaceRepo.getByPublicId(
-      db,
-      input.workspacePublicId,
-    );
-    if (!workspace || workspace.deletedAt)
-      throw new NotFoundException("Workspace not found");
-
-    await assertPermission(db, input.userId, workspace.id, "board:view");
-    await assertPermission(db, input.userId, workspace.id, "card:view");
-
-    const member = await permissionRepo.getMemberWithRole(
-      db,
-      input.userId,
-      workspace.id,
-    );
-    if (!member) throw new NotFoundException("Workspace not found");
-
-    const accessible = await reportingRepo.getAccessibleBoards(db, {
-      workspaceId: workspace.id,
-      userId: input.userId,
-      isWorkspaceAdmin: member.role === "admin",
-    });
-
-    if (input.boardPublicId) {
-      const board = accessible.find((b) => b.publicId === input.boardPublicId);
-      if (!board) throw new NotFoundException("Board not found");
-      return { member, accessible, inScope: [board] };
-    }
-
-    return { member, accessible, inScope: accessible };
-  }
-
   private async loadCards(boards: AccessibleBoard[]): Promise<EnrichedCard[]> {
     const boardById = new Map(boards.map((b) => [b.id, b]));
     const rows = await reportingRepo.getScopedCards(db, [...boardById.keys()]);
@@ -144,7 +106,7 @@ export class ReportingService {
     boardPublicId?: string;
     userId: string;
   }) {
-    const { accessible, inScope } = await this.resolveScope(input);
+    const { accessible, inScope } = await resolveScope(input);
     const cards = await this.loadCards(inScope);
 
     const now = new Date();
@@ -229,7 +191,7 @@ export class ReportingService {
     limit: number;
     userId: string;
   }) {
-    const { accessible, inScope } = await this.resolveScope(input);
+    const { accessible, inScope } = await resolveScope(input);
     const boardById = new Map(inScope.map((b) => [b.id, b]));
     const accessibleIds = new Set(accessible.map((b) => b.id));
 
@@ -292,7 +254,7 @@ export class ReportingService {
     sort: "due" | "priority";
     userId: string;
   }) {
-    const { member, inScope } = await this.resolveScope(input);
+    const { member, inScope } = await resolveScope(input);
     let cards = await this.loadCards(inScope);
 
     const now = new Date();
