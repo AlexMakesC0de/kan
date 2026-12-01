@@ -67,6 +67,7 @@ import { BoardLabelsModal } from "~/views/boards/components/BoardLabels";
 import { DeleteCardConfirmation } from "~/views/card/components/DeleteCardConfirmation";
 import { BoardChartsView } from "~/views/ext-board/BoardChartsView";
 import { BoardSearch } from "~/views/ext-board/BoardSearch";
+import { GoalsView } from "~/views/ext-board/GoalsView";
 import { GridView } from "~/views/ext-board/GridView";
 import { PeopleView } from "~/views/ext-board/PeopleView";
 import { TimelineView } from "~/views/ext-board/TimelineView";
@@ -915,7 +916,7 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
                       onChange={handleViewChange}
                       views={availableViews}
                     />
-                    {view !== "charts" && (
+                    {view !== "charts" && view !== "goals" && (
                       <>
                         <BoardSearch />
                         <Filters
@@ -1035,6 +1036,15 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
               upgradeUrl={upgradeUrl}
               queryParams={queryParams}
               onAddCard={openNewCardForMember}
+            />
+          ) : view === "goals" ? (
+            <GoalsView
+              boardPublicId={boardId ?? ""}
+              cardPrefix={boardData?.workspace.cardPrefix ?? null}
+              getCardHref={getCardHref}
+              canEditCard={canEditCard}
+              isLocked={isFreeCloudPlan}
+              upgradeUrl={upgradeUrl}
             />
           ) : view === "charts" && boardData ? (
             <BoardChartsView

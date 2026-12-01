@@ -21,13 +21,12 @@ describe("parseBoardView", () => {
     expect(parseBoardView("grid", { ...open, isTemplate: true })).toBe("board");
   });
 
-  it("accepts people and timeline but not views that have not shipped", () => {
-    for (const view of ["people", "timeline"]) {
+  it("accepts people, timeline and goals on regular and archived boards", () => {
+    for (const view of ["people", "timeline", "goals"]) {
       expect(parseBoardView(view, open)).toBe(view);
       expect(parseBoardView(view, { ...open, isArchived: true })).toBe(view);
       expect(parseBoardView(view, { ...open, isTemplate: true })).toBe("board");
     }
-    expect(parseBoardView("goals", open)).toBe("board");
   });
 
   it("forces the board view on templates", () => {
