@@ -38,6 +38,7 @@ import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
 import { isPlaceholderPublicId } from "~/utils/helpers";
 import { getCardMemberOptions } from "~/views/card/components/memberOptions";
+import { MyDayMenuItem } from "~/views/ext-board/MyDayMenuItem";
 import { findCardInList } from "../boardUpdates";
 
 const separator = <ContextMenu.Separator className={menuSeparatorClass} />;
@@ -378,6 +379,10 @@ export function CardContextMenu({
                 {separator}
               </>
             )}
+            <MyDayMenuItem
+              cardPublicId={cardPublicId}
+              isTemplate={isTemplate}
+            />
             <ContextMenu.Item
               className={itemClass}
               onSelect={() =>

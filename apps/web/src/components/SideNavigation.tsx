@@ -81,6 +81,18 @@ export default function SideNavigation({
   }[] = useMemo(
     () => [
       {
+        name: t`My Day`,
+        href: "/my-day",
+        icon: isDarkMode ? boardsIconDark : boardsIconLight,
+        keyboardShortcut: {
+          type: "SEQUENCE",
+          strokes: [{ key: "G" }, { key: "D" }],
+          action: () => router.push("/my-day"),
+          group: "NAVIGATION",
+          description: t`Go to My Day`,
+        },
+      },
+      {
         name: t`Boards`,
         href: "/boards",
         icon: isDarkMode ? boardsIconDark : boardsIconLight,
