@@ -15,7 +15,7 @@ ships as its own PR on its own `feat/` branch, in this order. Phases are marked 
 | 4 | My Day page (pinned for today, suggestions, Assigned to me) | done |
 | 5 | People view (columns per person, drag to reassign) | done |
 | 6 | Card start dates and the Timeline view (Gantt) | done |
-| 7 | Goals view (board goals with linked cards) | in review |
+| 7 | Goals view (board goals with linked cards) | done |
 
 Phases 5 to 7: design approved in chat on 2026-12-01. A Planner plan maps to a Kan board (buckets are lists, tasks are
 cards), so the new views are board tabs. Planner portfolios (groups of plans) are out of scope; the workspace and the
