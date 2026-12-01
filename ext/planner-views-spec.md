@@ -8,8 +8,8 @@ ships as its own PR on its own `feat/` branch, in this order. Phases are marked 
 
 | Phase | Scope | Status |
 | --- | --- | --- |
-| 1 | Board view tabs (Grid / Lists / Calendar / Charts) and board search | in review |
-| 2 | Shared rules move, then the Grid view (read-only table) | planned |
+| 1 | Board view tabs (Grid / Lists / Calendar / Charts) and board search | done |
+| 2 | Shared rules move, then the Grid view (read-only table) | in progress |
 | 3a | Unscheduled tasks panel on the calendar | planned |
 | 3b | Calendar Week view (desktop) | planned |
 | 4 | My Day page (pinned for today, suggestions, Assigned to me) | planned |
