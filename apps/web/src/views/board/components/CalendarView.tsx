@@ -68,6 +68,7 @@ interface DraggableCalendarCardProps {
   href: string;
   ticketNumber: string | null;
   disabled: boolean;
+  variant?: "day" | "panel";
 }
 
 export function DraggableCalendarCard({
@@ -75,7 +76,9 @@ export function DraggableCalendarCard({
   href,
   ticketNumber,
   disabled,
+  variant = "day",
 }: DraggableCalendarCardProps) {
+  const panel = variant === "panel";
   const { attributes, listeners, setNodeRef, transform, isDragging } =
     useDraggable({
       id: card.publicId,
@@ -103,6 +106,8 @@ export function DraggableCalendarCard({
         }}
         className={twMerge(
           "group flex items-center gap-1.5 rounded-[4px] px-1 py-0.5 text-xs hover:bg-light-200 dark:hover:bg-dark-200",
+          panel &&
+            "gap-2 rounded-md border border-light-300 bg-light-50 px-2.5 py-2 text-sm hover:bg-light-100 dark:border-dark-300 dark:bg-dark-100 dark:hover:bg-dark-200",
           !disabled && isDragging ? "cursor-grabbing" : "cursor-pointer",
         )}
       >
@@ -115,7 +120,12 @@ export function DraggableCalendarCard({
           {card.title}
         </span>
         {ticketNumber && (
-          <span className="hidden flex-none text-light-800 xl:block dark:text-dark-800">
+          <span
+            className={twMerge(
+              "hidden flex-none text-light-800 xl:block dark:text-dark-800",
+              panel && "block text-xs",
+            )}
+          >
             {ticketNumber}
           </span>
         )}
@@ -127,9 +137,14 @@ export function DraggableCalendarCard({
 interface DroppableDayCellProps {
   dayKey: string;
   children: ReactNode;
+  className?: string;
 }
 
-export function DroppableDayCell({ dayKey, children }: DroppableDayCellProps) {
+export function DroppableDayCell({
+  dayKey,
+  children,
+  className,
+}: DroppableDayCellProps) {
   const { setNodeRef, isOver } = useDroppable({ id: dayKey });
 
   return (
@@ -137,6 +152,7 @@ export function DroppableDayCell({ dayKey, children }: DroppableDayCellProps) {
       ref={setNodeRef}
       className={twMerge(
         "mt-1 min-h-0 flex-1 space-y-px rounded-[4px]",
+        className,
         isOver && "bg-light-200 dark:bg-dark-200",
       )}
     >

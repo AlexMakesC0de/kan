@@ -85,9 +85,9 @@ export function UnscheduledPanel({
     );
 
   return (
-    <aside className="hidden w-64 flex-none flex-col border-l border-light-300 bg-light-50 lg:flex xl:w-72 dark:border-dark-300 dark:bg-dark-50">
-      <div className="flex items-center justify-between gap-2 px-3 py-2">
-        <h3 className="text-xs font-semibold text-light-1000 dark:text-dark-1000">
+    <aside className="hidden w-72 flex-none flex-col border-l border-light-300 bg-light-50 lg:flex xl:w-80 dark:border-dark-300 dark:bg-dark-50">
+      <div className="flex items-center justify-between gap-2 px-3 py-2.5">
+        <h3 className="text-sm font-semibold text-light-1000 dark:text-dark-1000">
           {t`Unscheduled`}
           {!isLoading && (
             <span className="ml-1.5 font-normal text-light-900 dark:text-dark-900">
@@ -117,16 +117,19 @@ export function UnscheduledPanel({
         </div>
       </div>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pb-2">
-        <DroppableDayCell dayKey={UNSCHEDULED_DROP_ID}>
+        <DroppableDayCell
+          dayKey={UNSCHEDULED_DROP_ID}
+          className="space-y-1.5 p-1"
+        >
           {isLoading ? (
             [0, 1, 2].map((i) => (
               <li
                 key={i}
-                className="mx-1 my-1 h-4 animate-pulse rounded bg-light-200 dark:bg-dark-200"
+                className="h-10 animate-pulse rounded-md bg-light-200 dark:bg-dark-200"
               />
             ))
           ) : cards.length === 0 ? (
-            <li className="px-1 py-2 text-xs text-light-900 dark:text-dark-900">
+            <li className="px-1 py-2 text-sm text-light-900 dark:text-dark-900">
               {t`No unscheduled cards. Drag a card here to clear its due date.`}
             </li>
           ) : (
@@ -141,6 +144,7 @@ export function UnscheduledPanel({
                     : null
                 }
                 disabled={!canEditCard || isPlaceholderPublicId(card.publicId)}
+                variant="panel"
               />
             ))
           )}
