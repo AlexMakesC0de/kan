@@ -4,7 +4,7 @@ import {
   defaultListStatus,
   resolveListStatus,
   resolvePriority,
-} from "../reporting.rules.js";
+} from "./rules";
 
 describe("defaultListStatus", () => {
   it.each([

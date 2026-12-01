@@ -4,19 +4,13 @@ import { useRouter } from "next/router";
 import { t } from "@lingui/core/macro";
 import { twMerge } from "tailwind-merge";
 
-export type ListStatus = "todo" | "in_progress" | "done";
-export type Priority =
-  "highest" | "high" | "medium" | "low" | "lowest" | "none";
+import type { ListStatus, Priority } from "@kan/shared/ext";
+import { LIST_STATUSES, PRIORITIES } from "@kan/shared/ext";
 
-export const STATUS_ORDER: ListStatus[] = ["todo", "in_progress", "done"];
-export const PRIORITY_ORDER: Priority[] = [
-  "highest",
-  "high",
-  "medium",
-  "low",
-  "lowest",
-  "none",
-];
+export type { ListStatus, Priority };
+
+export const STATUS_ORDER: readonly ListStatus[] = LIST_STATUSES;
+export const PRIORITY_ORDER: readonly Priority[] = PRIORITIES;
 
 export const STATUS_COLOURS: Record<ListStatus, string> = {
   todo: "#a855f7",
