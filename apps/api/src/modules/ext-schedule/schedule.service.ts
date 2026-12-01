@@ -1,6 +1,5 @@
 import {
   BadRequestException,
-  HttpException,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
@@ -12,41 +11,17 @@ import {
   assertPermission,
 } from "@kan/server/utils/permissions";
 
+import type { RuleBoard } from "./board-rule.js";
 import { db } from "../../common/session.util.js";
-
-interface Board {
-  id: number;
-  type: string;
-  workspaceId: number;
-}
-
-// Any access failure is a 404 so the response never confirms the board or card exists.
-async function hideForbidden(message: string, check: () => Promise<void>) {
-  try {
-    await check();
-  } catch (error) {
-    if (error instanceof HttpException) throw new NotFoundException(message);
-    throw error;
-  }
-}
-
-const isUsableBoard = (board: { type: string; deletedAt: Date | null }) =>
-  board.type === "regular" && !board.deletedAt;
+import { getRuleBoard, hideForbidden, isUsableBoard } from "./board-rule.js";
 
 @Injectable()
 export class ScheduleService {
   async boardSchedule(input: { boardPublicId: string; userId: string }) {
-    const message = "Board not found";
-    const board = await scheduleRepo.getBoardForSchedule(
-      db,
-      input.boardPublicId,
-    );
-    if (!board) throw new NotFoundException(message);
-    await hideForbidden(message, async () => {
-      await assertPermission(db, input.userId, board.workspaceId, "board:view");
-      await assertBoardAccess(db, input.userId, board);
+    const board = await getRuleBoard(input.boardPublicId, {
+      userId: input.userId,
+      permission: "board:view",
     });
-    if (!isUsableBoard(board)) throw new NotFoundException(message);
 
     const rows = await scheduleRepo.getBoardSchedule(db, board.id);
     return {
@@ -92,7 +67,7 @@ export class ScheduleService {
 
   private async getCard(
     input: { cardPublicId: string; userId: string },
-    permission: (board: Board, createdBy: string | null) => Promise<void>,
+    permission: (board: RuleBoard, createdBy: string | null) => Promise<void>,
   ) {
     const message = "Card not found";
     const card = await scheduleRepo.getCardForSchedule(db, input.cardPublicId);

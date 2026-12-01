@@ -25,6 +25,7 @@ import { LabelModule } from "./modules/label/label.module.js";
 import { ExtReportingModule } from "./modules/ext-reporting/reporting.module.js";
 import { ExtMyDayModule } from "./modules/ext-my-day/my-day.module.js";
 import { ExtScheduleModule } from "./modules/ext-schedule/schedule.module.js";
+import { ExtGoalsModule } from "./modules/ext-goals/goals.module.js";
 import { ListModule } from "./modules/list/list.module.js";
 import { McpModule } from "./modules/mcp/mcp.module.js";
 import { MemberModule } from "./modules/member/member.module.js";
@@ -41,6 +42,7 @@ import { WorkspaceModule } from "./modules/workspace/workspace.module.js";
     ExtReportingModule,
     ExtMyDayModule,
     ExtScheduleModule,
+    ExtGoalsModule,
     AttachmentModule,
     AuthModule,
     BoardModule,
