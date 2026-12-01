@@ -16,8 +16,9 @@ describe("parseBoardView", () => {
     expect(parseBoardView("charts", open)).toBe("charts");
   });
 
-  it("does not offer grid until phase 2", () => {
-    expect(parseBoardView("grid", open)).toBe("board");
+  it("accepts grid", () => {
+    expect(parseBoardView("grid", open)).toBe("grid");
+    expect(parseBoardView("grid", { ...open, isTemplate: true })).toBe("board");
   });
 
   it("forces the board view on templates", () => {

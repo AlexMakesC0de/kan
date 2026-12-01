@@ -63,12 +63,13 @@ import { getApiErrorStatus } from "~/utils/apiError";
 import { useBoardCache } from "~/utils/boardCache";
 import { updateCardFromInput } from "~/utils/cardMutations";
 import { formatToArray, isPlaceholderPublicId } from "~/utils/helpers";
-import { BoardChartsView } from "~/views/ext-board/BoardChartsView";
-import { BoardSearch } from "~/views/ext-board/BoardSearch";
-import { useExtBoardView } from "~/views/ext-board/useExtBoardView";
-import { ListStatusModal } from "~/views/ext-reports/components/ListStatusModal";
 import { BoardLabelsModal } from "~/views/boards/components/BoardLabels";
 import { DeleteCardConfirmation } from "~/views/card/components/DeleteCardConfirmation";
+import { BoardChartsView } from "~/views/ext-board/BoardChartsView";
+import { BoardSearch } from "~/views/ext-board/BoardSearch";
+import { GridView } from "~/views/ext-board/GridView";
+import { useExtBoardView } from "~/views/ext-board/useExtBoardView";
+import { ListStatusModal } from "~/views/ext-reports/components/ListStatusModal";
 import { findCardInList } from "./boardUpdates";
 import BoardDropdown from "./components/BoardDropdown";
 import CalendarView from "./components/CalendarView";
@@ -232,7 +233,9 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
     setView: handleViewChange,
     searchActive,
     visibleLists,
-  } = useExtBoardView(boardData, !!isTemplate);
+    storedStatuses,
+    statusesLoading,
+  } = useExtBoardView(boardId ?? "", boardData, !!isTemplate);
 
   useEffect(() => {
     if (router.isReady && boardId && !isQueryLoading) {
@@ -747,9 +750,7 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
           />
         </Modal>
 
-        {!isTemplate && boardId && (
-          <ListStatusModal boardPublicId={boardId} />
-        )}
+        {!isTemplate && boardId && <ListStatusModal boardPublicId={boardId} />}
 
         {!isTemplate && boardId && (
           <BoardLabelsModal
@@ -961,7 +962,18 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
               : undefined
           }
         >
-          {view === "charts" && boardData ? (
+          {view === "grid" ? (
+            <GridView
+              lists={visibleLists}
+              totalCards={
+                boardData?.lists.reduce((n, l) => n + l.cards.length, 0) ?? 0
+              }
+              isLoading={!boardData || statusesLoading}
+              storedStatuses={storedStatuses}
+              cardPrefix={boardData?.workspace.cardPrefix ?? null}
+              getCardHref={getCardHref}
+            />
+          ) : view === "charts" && boardData ? (
             <BoardChartsView
               workspacePublicId={boardData.workspace.publicId}
               boardPublicId={boardId ?? ""}

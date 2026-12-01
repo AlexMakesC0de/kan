@@ -1,7 +1,7 @@
 import { createZodDto } from "nestjs-zod";
 import { z } from "zod";
 
-import { LIST_STATUSES, PRIORITIES } from "../reporting.rules.js";
+import { LIST_STATUSES, PRIORITIES } from "@kan/shared/ext";
 
 const ListStatusEnum = z.enum(LIST_STATUSES);
 const PriorityEnum = z.enum(PRIORITIES);

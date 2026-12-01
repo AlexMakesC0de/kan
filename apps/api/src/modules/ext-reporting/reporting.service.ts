@@ -14,9 +14,9 @@ import {
   assertPermission,
 } from "@kan/server/utils/permissions";
 
-import type { ListStatus, Priority } from "./reporting.rules.js";
+import type { ListStatus, Priority } from "@kan/shared/ext";
 import { db } from "../../common/session.util.js";
-import { PRIORITIES, resolveListStatus, resolvePriority } from "./reporting.rules.js";
+import { PRIORITIES, resolveListStatus, resolvePriority } from "@kan/shared/ext";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WINDOW_DAYS = 7;
