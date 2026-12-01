@@ -224,6 +224,64 @@ export interface UpdateListStatusesDto {
   items: UpdateListStatusesDtoItemsItem[];
 }
 
+export type MyDayDtoOutputItemsItemCard = {
+  publicId: string;
+  title: string;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+   */
+  dueDate: string | null;
+};
+
+export type MyDayDtoOutputItemsItemBoard = {
+  publicId: string;
+  name: string;
+  slug: string;
+};
+
+export type MyDayDtoOutputItemsItemList = {
+  publicId: string;
+  name: string;
+};
+
+export type MyDayDtoOutputItemsItemStatus =
+  (typeof MyDayDtoOutputItemsItemStatus)[keyof typeof MyDayDtoOutputItemsItemStatus];
+
+export const MyDayDtoOutputItemsItemStatus = {
+  todo: "todo",
+  in_progress: "in_progress",
+  done: "done",
+} as const;
+
+export type MyDayDtoOutputItemsItemPriority =
+  (typeof MyDayDtoOutputItemsItemPriority)[keyof typeof MyDayDtoOutputItemsItemPriority];
+
+export const MyDayDtoOutputItemsItemPriority = {
+  highest: "highest",
+  high: "high",
+  medium: "medium",
+  low: "low",
+  lowest: "lowest",
+  none: "none",
+} as const;
+
+export type MyDayDtoOutputItemsItem = {
+  card: MyDayDtoOutputItemsItemCard;
+  board: MyDayDtoOutputItemsItemBoard;
+  list: MyDayDtoOutputItemsItemList;
+  status: MyDayDtoOutputItemsItemStatus;
+  priority: MyDayDtoOutputItemsItemPriority;
+};
+
+export interface MyDayDtoOutput {
+  items: MyDayDtoOutputItemsItem[];
+}
+
+export interface MyDayUpdateDtoOutput {
+  success: boolean;
+}
+
 export type GetReportSummaryParams = {
   /**
    * Limit the report to one board.
@@ -297,6 +355,30 @@ export const GetReportCardsSort = {
   due: "due",
   priority: "priority",
 } as const;
+
+export type GetMyDayParams = {
+  /**
+   * The caller's local date, YYYY-MM-DD.
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  day: string;
+};
+
+export type AddToMyDayParams = {
+  /**
+   * The caller's local date, YYYY-MM-DD.
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  day: string;
+};
+
+export type RemoveFromMyDayParams = {
+  /**
+   * The caller's local date, YYYY-MM-DD.
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  day: string;
+};
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -1261,4 +1343,432 @@ export const useUpdateListStatuses = <TError = unknown, TContext = unknown>(
     getUpdateListStatusesMutationOptions(options),
     queryClient,
   );
+};
+
+export type getMyDayResponse200 = {
+  data: MyDayDtoOutput;
+  status: 200;
+};
+
+export type getMyDayResponseSuccess = getMyDayResponse200 & {
+  headers: Headers;
+};
+export type getMyDayResponse = getMyDayResponseSuccess;
+
+export const getGetMyDayUrl = (
+  workspacePublicId: string,
+  params: GetMyDayParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/workspaces/${workspacePublicId}/my-day?${stringifiedParams}`
+    : `/workspaces/${workspacePublicId}/my-day`;
+};
+
+/**
+ * @summary Your cards pinned for the day in this workspace
+ */
+export const getMyDay = async (
+  workspacePublicId: string,
+  params: GetMyDayParams,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<getMyDayResponse> => {
+  return customFetch<getMyDayResponse>(
+    getGetMyDayUrl(workspacePublicId, params),
+    {
+      credentials: "include",
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetMyDayQueryKey = (
+  workspacePublicId: string,
+  params?: GetMyDayParams,
+) => {
+  return [
+    `/workspaces/${workspacePublicId}/my-day`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetMyDayQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMyDay>>,
+  TError = unknown,
+>(
+  workspacePublicId: string,
+  params: GetMyDayParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getMyDay>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetMyDayQueryKey(workspacePublicId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyDay>>> = ({
+    signal,
+  }) => getMyDay(workspacePublicId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: workspacePublicId !== null && workspacePublicId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getMyDay>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetMyDayQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getMyDay>>
+>;
+export type GetMyDayQueryError = unknown;
+
+/** @summary Your cards pinned for the day in this workspace */
+export function useGetMyDay<
+  TData = Awaited<ReturnType<typeof getMyDay>>,
+  TError = unknown,
+>(
+  workspacePublicId: string,
+  params: GetMyDayParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getMyDay>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyDay>>,
+          TError,
+          Awaited<ReturnType<typeof getMyDay>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary Your cards pinned for the day in this workspace */
+export function useGetMyDay<
+  TData = Awaited<ReturnType<typeof getMyDay>>,
+  TError = unknown,
+>(
+  workspacePublicId: string,
+  params: GetMyDayParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getMyDay>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyDay>>,
+          TError,
+          Awaited<ReturnType<typeof getMyDay>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary Your cards pinned for the day in this workspace */
+export function useGetMyDay<
+  TData = Awaited<ReturnType<typeof getMyDay>>,
+  TError = unknown,
+>(
+  workspacePublicId: string,
+  params: GetMyDayParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getMyDay>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary Your cards pinned for the day in this workspace */
+export function useGetMyDay<
+  TData = Awaited<ReturnType<typeof getMyDay>>,
+  TError = unknown,
+>(
+  workspacePublicId: string,
+  params: GetMyDayParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getMyDay>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetMyDayQueryOptions(
+    workspacePublicId,
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type addToMyDayResponse200 = {
+  data: MyDayUpdateDtoOutput;
+  status: 200;
+};
+
+export type addToMyDayResponseSuccess = addToMyDayResponse200 & {
+  headers: Headers;
+};
+export type addToMyDayResponse = addToMyDayResponseSuccess;
+
+export const getAddToMyDayUrl = (
+  cardPublicId: string,
+  params: AddToMyDayParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/cards/${cardPublicId}/my-day?${stringifiedParams}`
+    : `/cards/${cardPublicId}/my-day`;
+};
+
+/**
+ * @summary Pin a card for the day
+ */
+export const addToMyDay = async (
+  cardPublicId: string,
+  params: AddToMyDayParams,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<addToMyDayResponse> => {
+  return customFetch<addToMyDayResponse>(
+    getAddToMyDayUrl(cardPublicId, params),
+    {
+      credentials: "include",
+      ...options,
+      method: "PUT",
+    },
+  );
+};
+
+export const getAddToMyDayMutationKey = () => ["addToMyDay"] as const;
+
+export const getAddToMyDayMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addToMyDay>>,
+    TError,
+    AddToMyDayMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof addToMyDay>>,
+  TError,
+  AddToMyDayMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAddToMyDayMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof addToMyDay>>,
+    AddToMyDayMutationVariables
+  > = (props) => {
+    const { cardPublicId, params } = props ?? {};
+
+    return addToMyDay(cardPublicId, params, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AddToMyDayMutationResult = NonNullable<
+  Awaited<ReturnType<typeof addToMyDay>>
+>;
+
+export type AddToMyDayMutationError = unknown;
+export type AddToMyDayMutationVariables = {
+  cardPublicId: string;
+  params: AddToMyDayParams;
+};
+
+/** @summary Pin a card for the day */
+export const useAddToMyDay = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof addToMyDay>>,
+      TError,
+      AddToMyDayMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof addToMyDay>>,
+  TError,
+  AddToMyDayMutationVariables,
+  TContext
+> => {
+  return useMutation(getAddToMyDayMutationOptions(options), queryClient);
+};
+
+export type removeFromMyDayResponse200 = {
+  data: MyDayUpdateDtoOutput;
+  status: 200;
+};
+
+export type removeFromMyDayResponseSuccess = removeFromMyDayResponse200 & {
+  headers: Headers;
+};
+export type removeFromMyDayResponse = removeFromMyDayResponseSuccess;
+
+export const getRemoveFromMyDayUrl = (
+  cardPublicId: string,
+  params: RemoveFromMyDayParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/cards/${cardPublicId}/my-day?${stringifiedParams}`
+    : `/cards/${cardPublicId}/my-day`;
+};
+
+/**
+ * @summary Unpin a card for the day
+ */
+export const removeFromMyDay = async (
+  cardPublicId: string,
+  params: RemoveFromMyDayParams,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<removeFromMyDayResponse> => {
+  return customFetch<removeFromMyDayResponse>(
+    getRemoveFromMyDayUrl(cardPublicId, params),
+    {
+      credentials: "include",
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+export const getRemoveFromMyDayMutationKey = () => ["removeFromMyDay"] as const;
+
+export const getRemoveFromMyDayMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeFromMyDay>>,
+    TError,
+    RemoveFromMyDayMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeFromMyDay>>,
+  TError,
+  RemoveFromMyDayMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRemoveFromMyDayMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeFromMyDay>>,
+    RemoveFromMyDayMutationVariables
+  > = (props) => {
+    const { cardPublicId, params } = props ?? {};
+
+    return removeFromMyDay(cardPublicId, params, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RemoveFromMyDayMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeFromMyDay>>
+>;
+
+export type RemoveFromMyDayMutationError = unknown;
+export type RemoveFromMyDayMutationVariables = {
+  cardPublicId: string;
+  params: RemoveFromMyDayParams;
+};
+
+/** @summary Unpin a card for the day */
+export const useRemoveFromMyDay = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof removeFromMyDay>>,
+      TError,
+      RemoveFromMyDayMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof removeFromMyDay>>,
+  TError,
+  RemoveFromMyDayMutationVariables,
+  TContext
+> => {
+  return useMutation(getRemoveFromMyDayMutationOptions(options), queryClient);
 };
