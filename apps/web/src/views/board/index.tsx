@@ -243,6 +243,8 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
     storedStatuses,
     statusesLoading,
   } = useExtBoardView(boardId ?? "", boardData, !!isTemplate);
+  // Search and filters do not apply to these views, so they stay visible but disabled.
+  const toolbarDisabled = view === "charts" || view === "goals";
 
   useEffect(() => {
     if (router.isReady && boardId && !isQueryLoading) {
@@ -916,22 +918,19 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
                       onChange={handleViewChange}
                       views={availableViews}
                     />
-                    {view !== "charts" && view !== "goals" && (
-                      <>
-                        <BoardSearch />
-                        <Filters
-                          labels={boardData.labels}
-                          members={boardData.workspace.members.filter(
-                            (member) => member.user !== null,
-                          )}
-                          assignedMemberPublicIds={
-                            new Set(boardData.assignedMemberPublicIds)
-                          }
-                          lists={boardData.allLists}
-                          isLoading={!boardData}
-                        />
-                      </>
-                    )}
+                    <BoardSearch disabled={toolbarDisabled} />
+                    <Filters
+                      labels={boardData.labels}
+                      members={boardData.workspace.members.filter(
+                        (member) => member.user !== null,
+                      )}
+                      assignedMemberPublicIds={
+                        new Set(boardData.assignedMemberPublicIds)
+                      }
+                      lists={boardData.allLists}
+                      isLoading={!boardData}
+                      disabled={toolbarDisabled}
+                    />
                   </>
                 )}
               </>

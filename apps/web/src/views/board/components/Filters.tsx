@@ -50,6 +50,7 @@ const Filters = ({
   assignedMemberPublicIds,
   lists,
   isLoading,
+  disabled = false,
 }: {
   position?: "left" | "right";
   labels: Label[];
@@ -57,6 +58,7 @@ const Filters = ({
   assignedMemberPublicIds?: ReadonlySet<string>;
   lists: List[];
   isLoading: boolean;
+  disabled?: boolean;
 }) => {
   const router = useRouter();
   const { i18n } = useLingui();
@@ -224,14 +226,18 @@ const Filters = ({
   );
 
   return (
-    <div className="relative">
+    <div
+      className="relative"
+      title={disabled ? t`Not available in this view` : undefined}
+    >
       <CheckboxDropdown
+        disabled={disabled}
         groups={groups}
         handleSelect={handleSelect}
         position={position}
         onClear={numOfFilters > 0 ? clearFilters : undefined}
       >
-        <Button variant="secondary" size="sm" disabled={isLoading}>
+        <Button variant="secondary" size="sm" disabled={isLoading || disabled}>
           <span className="flex items-center gap-2">
             <IoFilterOutline />
             <span className="hidden sm:inline">{t`Filter`}</span>
