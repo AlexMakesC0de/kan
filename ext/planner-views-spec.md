@@ -11,8 +11,8 @@ ships as its own PR on its own `feat/` branch, in this order. Phases are marked 
 | 1 | Board view tabs (Grid / Lists / Calendar / Charts) and board search | done |
 | 2 | Shared rules move, then the Grid view (read-only table) | done |
 | 3a | Unscheduled tasks panel on the calendar | done |
-| 3b | Calendar Week view (desktop) | in review |
-| 4 | My Day page (pinned for today, suggestions, Assigned to me) | planned |
+| 3b | Calendar Week view (desktop) | done |
+| 4 | My Day page (pinned for today, suggestions, Assigned to me) | in review |
 
 ## Shared rules
 
@@ -199,7 +199,8 @@ Module `apps/api/src/modules/ext-my-day/`, tag `Extended Reports` so it generate
   `card:view`, boards from `getAccessibleBoards` (regular, not archived, not deleted; membership-only for
   non-admins), cards that are active (`activeCard`: not deleted, not archived) in non-deleted lists. A pinned card
   that later fails these checks is not returned. Pinning a card that fails them returns 404 (no existence leak).
-- `DELETE` returns 204 for the user's own row whether or not the card is still accessible, so a stale pin can always
+- `PUT` and `DELETE` return 200 with `{ success: true }`, because the generated client reads every response as JSON.
+- `DELETE` succeeds for the user's own row whether or not the card is still accessible, so a stale pin can always
   be removed; it reveals nothing about cards the user cannot see.
 - Responses return card, board and list public IDs and names, title, due date, priority and status. No internal IDs
   and no emails.
@@ -212,7 +213,7 @@ Module `apps/api/src/modules/ext-my-day/`, tag `Extended Reports` so it generate
 - API (phase 4): pin and unpin are idempotent; a user never sees another user's pins; pins for other days are not
   returned; PUT prunes only rows older than the allowed window; `day` outside the window is 400; pinning a card that is
   archived, deleted, in a deleted list, on a template, archived or inaccessible board returns 404; losing board
-  membership hides the pin; DELETE of a stale pin returns 204.
+  membership hides the pin; DELETE of a stale pin succeeds.
 - Tests run against an isolated database as the reporting tests do; no shared data.
 - Each phase is checked in the running app (light and dark) before its PR, with screenshots on the PR.
 
