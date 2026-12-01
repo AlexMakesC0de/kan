@@ -117,6 +117,8 @@ WORKDIR /db
 
 COPY packages/db/drizzle.config.ts ./drizzle.config.ts
 COPY packages/db/migrations/ ./migrations/
+COPY packages/db/drizzle.ext.config.ts ./drizzle.ext.config.ts
+COPY packages/db/migrations-ext/ ./migrations-ext/
 
 RUN --mount=type=cache,id=npm-cache,target=/root/.npm,sharing=locked \
     npm init -y && \
@@ -139,7 +141,7 @@ RUN --mount=type=cache,id=npm-cache,target=/root/.npm,sharing=locked \
     find node_modules -type d -empty -delete && \
     rm -rf /tmp/*
 
-CMD ["npx", "drizzle-kit", "migrate"]
+CMD ["sh", "-c", "npx drizzle-kit migrate && npx drizzle-kit migrate --config drizzle.ext.config.ts"]
 
 # ============================================
 # Stage 6: Production web image (distroless)
@@ -180,6 +182,8 @@ COPY --chown=1000:1000 --from=builder-api /app/apps/api/dist/ ./
 # For RUN_MIGRATIONS=true, which the API runs at startup.
 COPY --chown=1000:1000 packages/db/migrations/ ./migrations/
 ENV KAN_MIGRATIONS_FOLDER=/app/migrations
+COPY --chown=1000:1000 packages/db/migrations-ext/ ./migrations-ext/
+ENV KAN_EXT_MIGRATIONS_FOLDER=/app/migrations-ext
 
 USER 1000:1000
 
@@ -197,5 +201,6 @@ FROM web AS aio
 ENV KAN_EMBEDDED_API=/app/api/main.mjs
 # Copied in by the web stage for RUN_MIGRATIONS=true.
 ENV KAN_MIGRATIONS_FOLDER=/app/migrate/migrations
+ENV KAN_EXT_MIGRATIONS_FOLDER=/app/migrate/migrations-ext
 
 COPY --chown=1000:1000 --from=builder-api /app/apps/api/dist/ ./api/

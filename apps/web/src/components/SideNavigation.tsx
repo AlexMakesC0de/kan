@@ -12,6 +12,8 @@ import {
 import { twMerge } from "tailwind-merge";
 
 import type { KeyboardShortcut } from "~/providers/keyboard-shortcuts";
+import reportsIconDark from "~/assets/activity-logs-dark.json";
+import reportsIconLight from "~/assets/activity-logs-light.json";
 import boardsIconDark from "~/assets/boards-dark.json";
 import boardsIconLight from "~/assets/boards-light.json";
 import membersIconDark from "~/assets/members-dark.json";
@@ -100,6 +102,18 @@ export default function SideNavigation({
           action: () => router.push("/templates"),
           group: "NAVIGATION",
           description: t`Go to templates`,
+        },
+      },
+      {
+        name: t`Reports`,
+        href: "/reports",
+        icon: isDarkMode ? reportsIconDark : reportsIconLight,
+        keyboardShortcut: {
+          type: "SEQUENCE",
+          strokes: [{ key: "G" }, { key: "R" }],
+          action: () => router.push("/reports"),
+          group: "NAVIGATION",
+          description: t`Go to reports`,
         },
       },
       {

@@ -12,6 +12,10 @@
       "types": "./src/generated.ts",
       "default": "./src/generated.ts"
     },
+    "./ext-hooks": {
+      "types": "./src/ext.generated.ts",
+      "default": "./src/ext.generated.ts"
+    },
     "./tab-id": {
       "types": "./src/mutator/tab-id.ts",
       "default": "./src/mutator/tab-id.ts"

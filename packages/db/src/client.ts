@@ -22,6 +22,11 @@ const log = createLogger("db");
 const MIGRATIONS_FOLDER =
   process.env.KAN_MIGRATIONS_FOLDER ?? "../../packages/db/migrations";
 
+// Fork: separate folder and journal table, applied after upstream's.
+const EXT_MIGRATIONS_FOLDER =
+  process.env.KAN_EXT_MIGRATIONS_FOLDER ?? "../../packages/db/migrations-ext";
+const EXT_MIGRATIONS_TABLE = "__drizzle_migrations_ext";
+
 export const pgliteExtensions = { pg_trgm, uuid_ossp };
 
 export type dbClient = NodePgDatabase<typeof schema> & {
@@ -42,9 +47,14 @@ export const createDrizzleClient = (): dbClient => {
     });
     const db = drizzlePgLite(client, { schema });
 
-    migrate(db, { migrationsFolder: MIGRATIONS_FOLDER }).catch((err: unknown) =>
-      log.error({ err }, "PGLite migration failed"),
-    );
+    migrate(db, { migrationsFolder: MIGRATIONS_FOLDER })
+      .then(() =>
+        migrate(db, {
+          migrationsFolder: EXT_MIGRATIONS_FOLDER,
+          migrationsTable: EXT_MIGRATIONS_TABLE,
+        }),
+      )
+      .catch((err: unknown) => log.error({ err }, "PGLite migration failed"));
 
     return db as unknown as dbClient;
   }
@@ -74,5 +84,10 @@ export const createDrizzleClient = (): dbClient => {
   return drizzlePg(pool, { schema });
 };
 
-export const runMigrations = (db: dbClient) =>
-  migratePg(db, { migrationsFolder: MIGRATIONS_FOLDER });
+export const runMigrations = async (db: dbClient) => {
+  await migratePg(db, { migrationsFolder: MIGRATIONS_FOLDER });
+  await migratePg(db, {
+    migrationsFolder: EXT_MIGRATIONS_FOLDER,
+    migrationsTable: EXT_MIGRATIONS_TABLE,
+  });
+};

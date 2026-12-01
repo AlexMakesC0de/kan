@@ -46,15 +46,19 @@ if (process.env.RUN_MIGRATIONS === "true") {
   const { spawnSync } = require("child_process");
   const migrateDir = path.join(__dirname, "migrate");
   const { NODE_ENV: _nodeEnv, ...env } = process.env;
-  const result = spawnSync(
-    process.execPath,
-    [
-      path.join(migrateDir, "node_modules", "drizzle-kit", "bin.cjs"),
-      "migrate",
-    ],
-    { cwd: migrateDir, env, stdio: "inherit" },
-  );
-  if (result.status !== 0) process.exit(result.status ?? 1);
+  // Fork: upstream migrations first, then the extension set.
+  for (const extra of [[], ["--config", "drizzle.ext.config.ts"]]) {
+    const result = spawnSync(
+      process.execPath,
+      [
+        path.join(migrateDir, "node_modules", "drizzle-kit", "bin.cjs"),
+        "migrate",
+        ...extra,
+      ],
+      { cwd: migrateDir, env, stdio: "inherit" },
+    );
+    if (result.status !== 0) process.exit(result.status ?? 1);
+  }
 }
 
 // ---------------------------------------------------------------------------

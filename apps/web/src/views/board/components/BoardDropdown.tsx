@@ -1,6 +1,7 @@
 import { useRouter } from "next/router";
 import { t } from "@lingui/core/macro";
 import {
+  HiOutlineChartPie,
   HiArrowRightOnRectangle,
   HiEllipsisHorizontal,
   HiLink,
@@ -18,6 +19,7 @@ import { IoArchiveOutline } from "react-icons/io5";
 import { useUpdateBoard } from "@kan/api-client/hooks";
 
 import Dropdown from "~/components/Dropdown";
+import { LIST_STATUS_MODAL } from "~/views/ext-reports/components/ListStatusModal";
 import { usePermissions } from "~/hooks/usePermissions";
 import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
@@ -182,6 +184,11 @@ export default function BoardDropdown({
             label: t`Labels`,
             action: () => openModal("BOARD_LABELS"),
             icon: <HiOutlineTag className="h-[16px] w-[16px] text-dark-900" />,
+          },
+          {
+            label: t`Report statuses`,
+            action: () => openModal(LIST_STATUS_MODAL),
+            icon: <HiOutlineChartPie className="h-[16px] w-[16px] text-dark-900" />,
           },
           {
             label: t`Edit board URL`,

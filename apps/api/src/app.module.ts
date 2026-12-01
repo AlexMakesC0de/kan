@@ -22,6 +22,7 @@ import { FeedbackModule } from "./modules/feedback/feedback.module.js";
 import { ImportModule } from "./modules/import/import.module.js";
 import { IntegrationModule } from "./modules/integration/integration.module.js";
 import { LabelModule } from "./modules/label/label.module.js";
+import { ExtReportingModule } from "./modules/ext-reporting/reporting.module.js";
 import { ListModule } from "./modules/list/list.module.js";
 import { McpModule } from "./modules/mcp/mcp.module.js";
 import { MemberModule } from "./modules/member/member.module.js";
@@ -35,6 +36,7 @@ import { WorkspaceModule } from "./modules/workspace/workspace.module.js";
 
 @Module({
   imports: [
+    ExtReportingModule,
     AttachmentModule,
     AuthModule,
     BoardModule,

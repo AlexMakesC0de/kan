@@ -24,6 +24,10 @@
       "types": "./src/repository/*.ts",
       "default": "./src/repository/*.ts"
     },
+    "./ext/*": {
+      "types": "./src/ext/*.ts",
+      "default": "./src/ext/*.ts"
+    },
     "./redis": {
       "types": "./src/redis.ts",
       "default": "./src/redis.ts"
@@ -37,6 +41,7 @@
     "format": "prettier --check . --ignore-path ../../.gitignore",
     "lint": "eslint",
     "migrate": "pnpm with-env drizzle-kit migrate",
+    "migrate:ext": "pnpm with-env drizzle-kit migrate --config drizzle.ext.config.ts",
     "push": "pnpm with-env drizzle-kit push",
     "studio": "pnpm with-env drizzle-kit studio",
     "typecheck": "tsc --noEmit --emitDeclarationOnly false",
